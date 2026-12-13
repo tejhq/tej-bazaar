@@ -185,22 +185,28 @@ def forward_events(snaps: pl.DataFrame, releases: list[Event]) -> list[Event]:
 def validate(index: str, tl: Timeline, captures: list[tuple[date, Path]], names: dict[str, str]) -> list[dict]:
     rows = []
     for d, p in captures:
+        body = p.read_bytes()
         try:
-            snap = {isin_key(r["isin"]): r["symbol"] for r in parse_constituents(p.read_bytes())}
+            snap = {isin_key(r["isin"]): r["symbol"] for r in parse_constituents(body, skip_dummies=True)}
         except ValueError:
             continue
         if d < tl.start:
             continue
+        dummies = sum(1 for line in body.decode("utf-8", "replace").splitlines() if ",DUMMY" in line.upper())
         rec = tl.at(d)
         hit = set(snap) & set(rec)
         miss = sorted(snap[k] for k in set(snap) - set(rec))
         extra = sorted(rec[k].symbol or names.get(k, k) for k in set(rec) - set(snap))
+        paired = min(dummies, len(extra))
         note = f"wayback; reconstructed {len(rec)}"
         if miss:
             note += f"; missing {','.join(miss)}"
         if extra:
             note += f"; extra {','.join(extra)}"
-        rows.append({"index": index, "snapshot_date": d, "matched": len(hit), "expected": len(snap) + len(extra), "note": note})
+        if dummies:
+            note += f"; {dummies} DUMMY rows (no ISIN), {paired} extra taken as their listed entities"
+        rows.append({"index": index, "snapshot_date": d, "matched": len(hit) + paired,
+                     "expected": len(snap) + dummies + len(extra) - paired, "note": note})
     return rows
 
 
@@ -222,7 +228,7 @@ def trading_issues(rows: list[dict], res: Resolver, end: date) -> list[str]:
     """Memberships of a security that never traded during the interval, a sign of a wrong identity."""
     out = []
     for r in rows:
-        iv = res.key_iv.get(r["isin_key"])
+        iv = res.key_iv.get(r["isin_key"], []) + [(a, min(b, end), i, s) for a, b, i, s in res.fixed_key_symbol.get(r["isin_key"], ())]
         if not iv:
             continue
         a, b = r["valid_from"], r["valid_to"] or end

@@ -78,3 +78,6 @@ def apply_identity_fixes(resolver: Resolver, fixes: list[Fix]) -> None:
         elif f.kind == "name" and f.name and f.isin:
             resolver.fixed_names[norm_name(f.name)] = f.isin[:9]
             resolver.isin_of_key.setdefault(f.isin[:9], f.isin)
+            resolver.add_name(f.name, f.isin[:9])
+            if f.symbol:
+                resolver.fix_symbol(f.symbol, f.isin, f.effective or date(1990, 1, 1), f.new_effective or date(9999, 12, 31))

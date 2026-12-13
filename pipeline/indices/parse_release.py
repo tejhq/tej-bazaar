@@ -22,7 +22,10 @@ QUOTE = "[“”\"'‘’]?"
 _STOP_LINE = re.compile(r"^\s*(About (NSE|National Stock|IISL|India Index|NSE Indices)|For further|Media Contact|For more information)", re.I)
 _HEADING = re.compile(r"^\s*(?:[A-Z]\.\s*)?(?:\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})\s*[\).]|[A-Z]\.\d{1,2}\)?|\d{1,2}\.\d{1,2}\)?|[A-Z]\.)\s+(.+?)\s*$")
 _ROW_SYM = re.compile(rf"^\s*(\d{{1,3}})\.?\s+(.+?)\s{{2,}}({SYM})\s*(\*+.*)?$")
+_ROW_SYM_DATE = re.compile(rf"^\s*(\d{{1,3}})\.?\s+(.+?)\s{{2,}}({SYM})\s{{2,}}({DATE_RE})\s*$")
+_ROW_SYM_TIGHT = re.compile(rf"^\s*(\d{{1,3}})\.?\s+(.+?(?:Ltd\.?|Limited|\)))\s({SYM})\s*()$")
 _ROW_NAME = re.compile(r"^\s*(\d{1,3})\.?\s+(\S.*?)\s*$")
+_BARE_INDEX = re.compile(r"(?:S&P\s+)?(?:CNX|Nifty)\b[\w &\-]*?\s(?:Index|Indices)\s*:?", re.I)
 _FOOTNOTE_DATE = re.compile(r"earlier|proposed|instead|announced|previously|was to be", re.I)
 
 
@@ -86,6 +89,19 @@ def _index_list(lines: list[str]) -> list[str]:
     return out
 
 
+def _index_in_heading(txt: str) -> str | None:
+    """The one tracked index a long heading names ("Revision in criteria and replacements in Nifty Energy index")."""
+    found = set()
+    for m in re.finditer(r"((?:S&P\s+)?(?:CNX|Nifty)(?:\s+[A-Za-z0-9&]+){0,3}?)\s+(?:Index|indices)\b", txt, re.I):
+        words = m.group(1).split()
+        for i in range(len(words)):
+            c = canon_index(" ".join(words[i:]))
+            if c:
+                found.add(c)
+                break
+    return next(iter(found)) if len(found) == 1 else None
+
+
 def _default_section(lines: list[str], title: str) -> str | None:
     """The one tracked index a release without section headings is about, from its intro or title."""
     for line in lines:
@@ -135,10 +151,10 @@ def parse_tables(text: str, title: str, release: str, release_date: date | None)
             if ds:
                 eff = ds[0]
         h = _HEADING.match(line)
-        if h and not _ROW_SYM.match(line) and len(h.group(1)) < 60:
+        if h and not _ROW_SYM.match(line) and (len(h.group(1)) < 60 or (len(h.group(1)) < 120 and not re.search(r"\S\s{3,}\S", h.group(1)) and _index_in_heading(h.group(1)))):
             txt = h.group(1)
             if not re.search(r"\bLtd\b|Limited|Sr\.", txt):
-                c = canon_index(txt)
+                c = canon_index(txt) or _index_in_heading(txt)
                 if c or re.search(r"nifty|cnx|index|indices", txt, re.I):
                     sec, mode, unknown_sec = c, None, c is None
                     if c is None:
@@ -148,6 +164,9 @@ def parse_tables(text: str, title: str, release: str, release_date: date | None)
         bare = canon_index(flat) if len(flat) < 40 and prev_blank else None
         if bare:
             sec, mode, unknown_sec = bare, None, False
+            continue
+        if prev_blank and len(flat) < 40 and _BARE_INDEX.fullmatch(flat):
+            sec, mode, unknown_sec = None, None, True
             continue
         low = flat.lower()
         if "being excluded" in low or re.match(r"^exclusions?\s*:?$", low) or re.search(r"following compan(?:y|ies) (?:shall|will) be excluded", low):
@@ -161,7 +180,12 @@ def parse_tables(text: str, title: str, release: str, release_date: date | None)
             continue
         if not (sec and mode) or unknown_sec:
             continue
-        r = _ROW_SYM.match(line)
+        r = _ROW_SYM_DATE.match(line)
+        if r:
+            row_eff = parse_date(re.match(DATE_RE, r.group(4))) or eff
+            ev.append(ReleaseEvent(release, release_date, row_eff, sec, mode, r.group(3), _clean_name(r.group(2)), "table"))
+            continue
+        r = _ROW_SYM.match(line) or (_ROW_SYM_TIGHT.match(line) if has_symbol_col else None)
         if r and (has_symbol_col or re.search(r"[A-Z]{2,}", r.group(3))) and not re.fullmatch(r"LTD|LIMITED", r.group(3)):
             ev.append(ReleaseEvent(release, release_date, eff, sec, mode, r.group(3), _clean_name(r.group(2)), "table", "*" if r.group(4) or "*" in r.group(2) else ""))
             if ev[-1].note:

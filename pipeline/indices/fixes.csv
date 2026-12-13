@@ -1,0 +1,42 @@
+# Manual fixes. kind: drop | add | shift | symbol | name
+#   drop: remove parsed events matching the non-empty fields
+#   add: add an event (index, action, symbol or name, effective, release optional)
+#   shift: move matching events from effective to new_effective
+#   symbol: symbol maps to isin from effective to new_effective (open ends allowed)
+#   name: company name maps to isin
+kind,index,action,symbol,name,isin,release,effective,new_effective,note
+# March 2020 review: NIFTY 50 and NIFTY Bank changes were brought forward to 2020-03-19, every other
+# replacement due 2020-03-27 was declared null and void (ind_prs13052020) and re-reviewed for 2020-06-26.
+shift,NIFTY 50,,,,,ind_prs18022020,2020-03-27,2020-03-19,ind_prs13052020
+shift,NIFTY BANK,,,,,ind_prs12032020,2020-03-27,2020-03-19,ind_prs13052020
+drop,,,,,,ind_prs18022020,2020-03-27,,ind_prs13052020 null and void
+drop,,,,,,ind_prs12032020,2020-03-27,,ind_prs13052020 null and void
+drop,,,,,,ind_prs19032020,2020-03-27,,ind_prs13052020 null and void
+drop,,,,,,ind_prs23032020,2020-03-27,,deferred by ind_prs25032020 then void
+# ind_prs23082021 has no text layer; NIFTY Next 50 and NIFTY 200 tables transcribed from the PDF.
+# Its NIFTY 500, Midcap 150 and Smallcap 250 lists were replaced by ind_prs15092021.
+add,NIFTY NEXT 50,out,ABBOTINDIA,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,out,ALKEM,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,out,MRF,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,out,PETRONET,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,out,UBL,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,in,BANKBARODA,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,in,CHOLAFIN,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,in,JINDALSTEL,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,in,PIIND,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY NEXT 50,in,SAIL,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,out,ABBOTINDIA,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,out,BBTC,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,out,CESC,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,out,GODREJAGRO,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,out,IBULHSGFIN,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,out,VGUARD,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,in,ASTRAL,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,in,HINDCOPPER,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,in,INDIANB,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,in,IRFC,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,in,NATIONALUM,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY 200,in,TATACOMM,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+# ind_prs01122025 words its table as "make the following inclusions to the Nifty Bank index", dated after the table.
+add,NIFTY BANK,in,UNIONBANK,Union Bank of India,,ind_prs01122025,2025-12-31,,
+add,NIFTY BANK,in,YESBANK,Yes Bank Ltd,,ind_prs01122025,2025-12-31,,

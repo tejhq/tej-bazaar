@@ -5,6 +5,8 @@ Commands:
     tej-bazaar backfill --from D --to D [--exchange NSE|BSE|both]
     tej-bazaar delivery backfill --from D --to D [--exchange NSE|BSE|both] [--sleep SECONDS]
     tej-bazaar fo backfill --from D --to D [--sleep SECONDS]
+    tej-bazaar events fetch [--dataset deals|insider|sast|pledges|all] [--from D] [--to D] [--data-dir PATH]
+    tej-bazaar events refresh [--dataset ...] [--days 7] [--from-r2 --bucket B]
     tej-bazaar info [--data-dir PATH]
     tej-bazaar actions fetch (--year YYYY | --from D --to D) [--exchange NSE|BSE|both]
     tej-bazaar actions adjust (--year YYYY | --all-years) [--exchange NSE|BSE|both]
@@ -12,6 +14,8 @@ Commands:
     tej-bazaar metrics build (--year YYYY | --all-years) [--exchange NSE|BSE|both]
     tej-bazaar reconcile --from D --to D (-s SYM1,SYM2 | --top N) [--exchange NSE|BSE]
     tej-bazaar publish [--repo REPO] [--data-dir PATH] [--dry-run]
+    tej-bazaar indices-snapshot [--data-dir PATH] [--raw-dir PATH]
+    tej-bazaar indices-build [--since D] [--data-dir PATH] [--raw-dir PATH]
     tej-bazaar version
 """
 
@@ -68,6 +72,7 @@ from pipeline.fo_greeks import compute_fo_greeks, expiry_iv
 from pipeline.unusual import compute_unusual
 from pipeline.parse import parse_bhavcopy
 from pipeline.hf_stage import month_start, stage_for_hf
+from pipeline.indices.commands import register as register_indices
 from pipeline.publish import DEFAULT_REPO_ID, PublishError, publish_to_hf
 from pipeline.publish_r2 import DEFAULT_BUCKET as DEFAULT_R2_BUCKET
 from pipeline.publish_r2 import PublishError as PublishR2Error
@@ -867,6 +872,151 @@ def fo_stats(
     path = out_dir / f"nse_{year}.parquet"
     out.write_parquet(path, compression="zstd", row_group_size=5_000)
     console.print(f"fo stats {year}: {out.height:,} rows, {out['date'].n_unique()} days -> {path}")
+
+
+events_app = typer.Typer(
+    name="events",
+    help="NSE bulk/block deals, insider (PIT Reg 7), SAST Reg 29 and Reg 31 pledges. Private bucket only.",
+    no_args_is_help=True,
+)
+app.add_typer(events_app)
+
+
+class EventsDataset(str, Enum):
+    DEALS = "deals"
+    INSIDER = "insider"
+    SAST = "sast"
+    PLEDGES = "pledges"
+    ALL = "all"
+
+
+DEFAULT_EVENTS_DIR = Path("data/events")
+EVENTS_START = {"deals": date(2010, 1, 1), "insider": date(2015, 12, 1), "sast": date(2015, 12, 1), "pledges": date(2014, 1, 1)}
+
+
+def _events_run(
+    datasets: list[str],
+    spans: dict[str, tuple[date, date]],
+    data_dir: Path,
+    symbol_history: Path | None,
+    sleep_between: float,
+    from_r2: bool,
+    bucket: str | None,
+    latest_deals: bool,
+) -> None:
+    from pipeline.events import build, sources, store
+    from pipeline.events.client import NseBlockedError, NseClient, NseFetchError
+
+    if from_r2 and not bucket:
+        raise typer.BadParameter("--from-r2 needs --bucket (the private FO_BUCKET)")
+    client = NseClient(min_interval=sleep_between, log_path=data_dir / "raw" / "requests.log")
+    today = datetime.now(IST).date()
+    sh = symbol_history or data_dir / "symbol_history" / "nse.parquet"
+    if not sh.exists():
+        console.print(f"[yellow]no symbol history at {sh}[/yellow]: ISIN only from XBRL and current listings")
+    failed = False
+    try:
+        lists = sources.refresh_equity_lists(client, data_dir / "raw")
+    except NseBlockedError as e:
+        console.print(f"[red]NSE blocked[/red]: {e}")
+        raise typer.Exit(code=2) from e
+    except NseFetchError as e:
+        console.print(f"[yellow]equity lists unavailable[/yellow]: {e}")
+        lists = []
+    hist, current = store.load_isin_ref(sh, lists)
+
+    table = Table(title="events", border_style="cyan")
+    for c in ("Dataset", "Span", "Rows", "ISIN", "Years (before -> after)", "Requests"):
+        table.add_column(c)
+    for ds in datasets:
+        start, end = spans[ds]
+        for y in range(start.year, end.year + 1):
+            s, e = max(start, date(y, 1, 1)), min(end, date(y, 12, 31))
+            console.print(f"[cyan]{ds}[/cyan] {s} -> {e}")
+            before = client.requests
+            try:
+                res = build.run(
+                    ds, client, data_dir, s, e,
+                    today=today, hist=hist, current=current,
+                    latest_deals=latest_deals and e >= today - timedelta(days=7),
+                    from_r2_bucket=bucket if from_r2 else None,
+                    progress=lambda m: console.print(f"  [dim]{m}[/dim]"),
+                )
+            except NseBlockedError as err:
+                console.print(table)
+                console.print(f"[red]NSE blocked[/red]: {err}")
+                raise typer.Exit(code=2) from err
+            except NseFetchError as err:
+                failed = True
+                console.print(f"  [red]fail[/red] {ds} {s} -> {e}: {err}")
+                continue
+            pct = f"{res.isin_matched / res.rows:.1%}" if res.rows else "-"
+            yrs = ", ".join(f"{k}: {a:,} -> {b:,}" for k, (a, b) in res.years.items()) or "-"
+            table.add_row(ds, f"{s} -> {e}", f"{res.rows:,}", pct, yrs, str(client.requests - before))
+            st = res.stats
+            if st.xbrl_missing or st.xbrl_bad or st.ixbrl_used:
+                console.print(
+                    f"  xbrl: {st.filings} filings, {st.ixbrl_used} via iXBRL, "
+                    f"{len(st.xbrl_missing)} with no file, {len(st.xbrl_bad)} unparsable"
+                )
+    console.print(table)
+    if failed:
+        raise typer.Exit(code=1)
+
+
+def _events_datasets(dataset: EventsDataset) -> list[str]:
+    return ["deals", "insider", "sast", "pledges"] if dataset == EventsDataset.ALL else [dataset.value]
+
+
+@events_app.command("fetch")
+def events_fetch(
+    dataset: Annotated[EventsDataset, typer.Option("--dataset", case_sensitive=False)] = EventsDataset.ALL,
+    from_date: Annotated[
+        Optional[str], typer.Option("--from", help="Start YYYY-MM-DD (default: each dataset's first year)")
+    ] = None,
+    to_date: Annotated[Optional[str], typer.Option("--to", help="End YYYY-MM-DD inclusive (default: today IST)")] = None,
+    data_dir: Annotated[Path, typer.Option("--data-dir", help="Root: raw/ cache, out/events/ parquet")] = DEFAULT_EVENTS_DIR,
+    symbol_history: Annotated[
+        Optional[Path], typer.Option("--symbol-history", help="NSE symbol_history parquet (default <data-dir>/symbol_history/nse.parquet)")
+    ] = None,
+    sleep_between: Annotated[float, typer.Option("--sleep", help="Minimum seconds between NSE requests")] = 1.2,
+    from_r2: Annotated[bool, typer.Option("--from-r2", help="Start each touched year from the bucket's copy")] = False,
+    bucket: Annotated[Optional[str], typer.Option("--bucket", help="Private bucket for --from-r2")] = None,
+) -> None:
+    """Fetch a date range from NSE (cached raw), normalize and upsert into `<data-dir>/out/events/`.
+
+    Publish with `tej-bazaar publish-r2 --data-dir <data-dir>/out --bucket $FO_BUCKET`.
+    Stops with exit code 2 on an NSE 403.
+    """
+    _banner()
+    today = datetime.now(IST).date()
+    end = _parse_date(to_date) if to_date else today
+    datasets = _events_datasets(dataset)
+    spans = {}
+    for ds in datasets:
+        start = _parse_date(from_date) if from_date else EVENTS_START[ds]
+        if end < start:
+            raise typer.BadParameter("--to must be on or after --from")
+        spans[ds] = (start, end)
+    _events_run(datasets, spans, data_dir, symbol_history, sleep_between, from_r2, bucket, latest_deals=end >= today)
+
+
+@events_app.command("refresh")
+def events_refresh(
+    dataset: Annotated[EventsDataset, typer.Option("--dataset", case_sensitive=False)] = EventsDataset.ALL,
+    days: Annotated[int, typer.Option("--days", help="Trailing calendar days to re-pull")] = 7,
+    data_dir: Annotated[Path, typer.Option("--data-dir")] = DEFAULT_EVENTS_DIR,
+    symbol_history: Annotated[Optional[Path], typer.Option("--symbol-history")] = None,
+    sleep_between: Annotated[float, typer.Option("--sleep")] = 1.2,
+    from_r2: Annotated[bool, typer.Option("--from-r2")] = False,
+    bucket: Annotated[Optional[str], typer.Option("--bucket")] = None,
+) -> None:
+    """Daily cron: deals for the latest day (plus the trailing window), others over the trailing window."""
+    _banner()
+    today = datetime.now(IST).date()
+    start = today - timedelta(days=days)
+    datasets = _events_datasets(dataset)
+    _events_run(datasets, {ds: (start, today) for ds in datasets}, data_dir, symbol_history, sleep_between, from_r2, bucket, latest_deals=True)
 
 
 @app.command("unusual")
@@ -2240,6 +2390,9 @@ def _year_from_actions_filename(p: Path) -> int | None:
     if len(parts) != 2 or not parts[1].isdigit() or len(parts[1]) != 4:
         return None
     return int(parts[1])
+
+
+register_indices(app)
 
 
 def main() -> None:

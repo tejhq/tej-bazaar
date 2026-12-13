@@ -1,0 +1,52 @@
+{
+ "data": [
+  {
+   "appId": "5167",
+   "broadcastDateTime": "11-Dec-2026 22:39:27",
+   "companyName": "Aurum PropTech Limited",
+   "diff": "00:00:02",
+   "exchdisstime": "11-Dec-2026 22:39:29",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_12987_20261211_223927781_WEB.html",
+   "ixbrlFileSize": "21.91 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "AURUM",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "5.20 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_12987_WebXMLFile_20261211_223927744.xml"
+  },
+  {
+   "appId": "5148",
+   "broadcastDateTime": "11-Dec-2026 21:29:52",
+   "companyName": "Fusion CX Limited",
+   "diff": "00:00:00",
+   "exchdisstime": "11-Dec-2026 21:29:53",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_26123_20261211_212952606_WEB.html",
+   "ixbrlFileSize": "27.87 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "FUSIONCX",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "7.76 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_26123_WebXMLFile_20261211_212952568.xml"
+  },
+  {
+   "appId": "5166",
+   "broadcastDateTime": "11-Dec-2026 20:22:24",
+   "companyName": "RUBICON RESEARCH LIMITED",
+   "diff": "00:00:00",
+   "exchdisstime": "11-Dec-2026 20:22:25",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_24193_20261211_202224663_WEB.html",
+   "ixbrlFileSize": "27.89 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "RUBICON",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "7.80 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_24193_WebXMLFile_20261211_202224596.xml"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+                                     Press Release
+                                                                     February 20, 2015
+
+The Index Maintenance Sub-Committee has decided to make the following replacements.
+These changes shall become effective from March 27, 2015 (close of March 26, 2015).
+
+1)      CNX Nifty Index
+
+The following companies are being excluded:
+
+     Sr. No.               Company Name                            Symbol
+       1     DLF Ltd.                                          DLF
+       2     Jindal Steel & Power Ltd.                         JINDALSTEL
+
+The following companies are being included:
+
+     Sr. No.               Company Name                            Symbol
+       1     Idea Cellular Ltd.                                IDEA
+       2     Yes Bank Ltd.*                                    YESBANK
+*Earlier proposed for inclusion in another index
+
+Note:
+1. Idea Cellular Ltd. and Yes Bank Ltd. have been included in the index on account of their inclusion in
+    CNX Nifty Junior index
+
+B. Replacement in NIFTY50 Value 20 index
+
+     Sr. No.               Company Name                            Symbol
+       1     ITC Ltd.                                          ITC
+
+2)      Bank Nifty Index
+
+The following company is being excluded:
+
+     Sr. No.               Company Name                            Symbol
+       1     Yes Bank Ltd.                                     YESBANK
+
+The following company is being included:
+
+     Sr. No.               Company Name                            Symbol
+       1     Bandhan Bank Ltd.                                 BANDHANBNK
+
+3)      CNX Nifty Junior Index
+The changes in this index shall become effective from April 1, 2015 (close of March 31, 2015).
+
+The following company is being excluded:
+
+     Sr. No.               Company Name                            Symbol
+       1     Idea Cellular Ltd.                                IDEA
+
+About National Stock Exchange of India Limited (NSE):
+1)      CNX Nifty Index
+The following company is being excluded:
+       1     Should Not Parse Ltd.                             NOPE

@@ -173,12 +173,13 @@ def _cache_control(stem: str, today: date_cls, key: str = "") -> str:
     # `date=YYYY-MM-DD` (partitioned bhavcopy) and bare `YYYY-MM-DD`
     # (api snapshot json) stems are immutable once the date is past.
     # Everything else under api/ is rewritten daily (per-symbol ohlcv,
-    # actions), so short-cache it; derived parquet (`nse_2024`) is immutable.
+    # actions), so short-cache it, as is the rolling indices/ membership table;
+    # derived parquet (`nse_2024`) is immutable.
     raw = stem.split("=", 1)[1] if stem.startswith("date=") else stem
     try:
         d = date_cls.fromisoformat(raw)
     except ValueError:
-        return TODAY_CACHE if key.startswith("api/") else IMMUTABLE_CACHE
+        return TODAY_CACHE if key.startswith(("api/", "indices/")) else IMMUTABLE_CACHE
     return TODAY_CACHE if d >= today else IMMUTABLE_CACHE
 
 

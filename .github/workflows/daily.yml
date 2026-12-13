@@ -53,6 +53,8 @@ concurrency:
 #             private bucket named by the FO_BUCKET repo variable. Not on
 #             HF or the public bucket: F&O is a paid API dataset. Skipped
 #             while FO_BUCKET is unset.
+#   indices - daily NSE index constituent snapshot into indices/ in the
+#             same private bucket. Independent of every other job.
 # A derived or delivery failure never blocks prices, but it DOES fail the
 # run so GitHub emails on it. No continue-on-error anywhere except the flaky
 # NSE corp-actions website fetch, which falls back to the actions
@@ -648,6 +650,49 @@ jobs:
             --prices-dir data/out/fo \
             --due-hour 20 \
             --grace 3
+
+  indices:
+    # Daily snapshot of the NSE index constituent lists, diffed into membership
+    # changes. Private FO_BUCKET only (never HF, never the public bucket).
+    # Needs no other job and no other job needs it, so its failure cannot
+    # block prices, F&O or events. Exit 2 means some list failed to fetch:
+    # the rest is still published, then the job fails so GitHub emails.
+    if: ${{ vars.FO_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      FO_BUCKET: ${{ vars.FO_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: '3.11'
+          enable-cache: false
+          activate-environment: true
+
+      - name: Install pipeline
+        run: uv sync --locked
+
+      - name: Pull membership and recent snapshots
+        run: |
+          Y=$(TZ=Asia/Kolkata date +%Y)
+          for P in indices/membership.parquet indices/changes.parquet indices/events.parquet \
+                   "indices/snapshots/year=$((Y - 1))/" "indices/snapshots/year=$Y/"; do
+            tej-bazaar pull-r2 --prefix "$P" --data-dir data/out --bucket "$FO_BUCKET"
+          done
+
+      - name: Snapshot, diff and publish
+        run: |
+          rc=0
+          tej-bazaar indices-snapshot --data-dir data/out --raw-dir data/raw/indices || rc=$?
+          [ "$rc" -le 2 ] || exit "$rc"
+          [ "$rc" -ne 1 ] || exit 1
+          tej-bazaar publish-r2 --data-dir data/out --bucket "$FO_BUCKET"
+          exit "$rc"
 
   unusual:
     # Unusual-activity flags for NSE, built from adjusted prices, delivery and

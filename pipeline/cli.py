@@ -12,6 +12,8 @@ Commands:
     tej-bazaar metrics build (--year YYYY | --all-years) [--exchange NSE|BSE|both]
     tej-bazaar reconcile --from D --to D (-s SYM1,SYM2 | --top N) [--exchange NSE|BSE]
     tej-bazaar publish [--repo REPO] [--data-dir PATH] [--dry-run]
+    tej-bazaar indices-snapshot [--data-dir PATH] [--raw-dir PATH]
+    tej-bazaar indices-build [--since D] [--data-dir PATH] [--raw-dir PATH]
     tej-bazaar version
 """
 
@@ -68,6 +70,7 @@ from pipeline.fo_greeks import compute_fo_greeks, expiry_iv
 from pipeline.unusual import compute_unusual
 from pipeline.parse import parse_bhavcopy
 from pipeline.hf_stage import month_start, stage_for_hf
+from pipeline.indices.commands import register as register_indices
 from pipeline.publish import DEFAULT_REPO_ID, PublishError, publish_to_hf
 from pipeline.publish_r2 import DEFAULT_BUCKET as DEFAULT_R2_BUCKET
 from pipeline.publish_r2 import PublishError as PublishR2Error
@@ -2240,6 +2243,9 @@ def _year_from_actions_filename(p: Path) -> int | None:
     if len(parts) != 2 or not parts[1].isdigit() or len(parts[1]) != 4:
         return None
     return int(parts[1])
+
+
+register_indices(app)
 
 
 def main() -> None:

@@ -45,7 +45,7 @@ configs:
 
 # tejhq/indian-markets
 
-End-of-day data for every **NSE** and **BSE** listed equity, built straight from the exchanges' official bhavcopy. Seven parquet trees: raw prices, corporate actions, back-adjusted prices, symbol history, derived metrics, a survivorship-bias-free liquidity universe, and NSE and BSE delivery quantity and delivery %. Every time series here runs to the end of the previous month: rows dated on or after the first day of the current month are not in this dataset. Corporate actions follow the same rule by `ex_date`. Symbol history is published in full. The pipeline runs every trading day, so a month's rows appear here once the next month starts.
+End-of-day data for every **NSE** and **BSE** listed equity, built straight from the exchanges' official bhavcopy. Seven parquet trees: raw prices, corporate actions, back-adjusted prices, symbol history, derived metrics, a survivorship-bias-free liquidity universe, and NSE and BSE delivery quantity and delivery %. Every time series here runs to the end of the month before last: rows dated on or after the first day of the previous month are not in this dataset, so it always trails the API by more than a month. Corporate actions follow the same rule by `ex_date`. Symbol history is published in full. The pipeline runs every trading day, so a month's rows appear here once the month after it has ended.
 
 Current data is on the [TejHQ API](https://api.tejhq.dev). Raw OHLCV is on the free keyless tier. Adjusted prices and delivery need a free key from [tejhq.dev/keys](https://tejhq.dev/keys).
 
@@ -55,8 +55,8 @@ No broker, no auth, no scraping. The same data is served at [api.tejhq.dev](http
 
 | Exchange | Series | Instruments | Coverage |
 |----------|--------|-------------|----------|
-| NSE | `EQ`, `BE`, `BZ` | ~2,300 / day | 2010-01-04 to the end of the previous month, ~4,100 trading days |
-| BSE | `A`, `B`, `T` | ~2,200 / day | 2024-07-08 to the end of the previous month |
+| NSE | `EQ`, `BE`, `BZ` | ~2,300 / day | 2010-01-04 to the end of the month before last, ~4,100 trading days |
+| BSE | `A`, `B`, `T` | ~2,200 / day | 2024-07-08 to the end of the month before last |
 
 NSE and BSE both moved to the SEBI CMTS bhavcopy format on 2024-07-08. The pipeline parses both the modern CMTS layout and the legacy NSE layout, which is how NSE reaches back to 2010. Legacy BSE files identify instruments by numeric scrip code with no clean bridge to modern tickers, so BSE starts at the cutover.
 
@@ -70,7 +70,7 @@ Pick a config in the viewer above to browse each one.
 
 ### 1. `nse/`, `bse/`: raw bhavcopy
 
-One rollup per exchange per year: `<ex>/year=YYYY/<ex>_YYYY.parquet`. The current year's file holds rows up to the end of the previous month.
+One rollup per exchange per year: `<ex>/year=YYYY/<ex>_YYYY.parquet`. The current year's file holds rows up to the end of the month before last.
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -88,7 +88,7 @@ One rollup per exchange per year: `<ex>/year=YYYY/<ex>_YYYY.parquet`. The curren
 
 ### 2. `actions/`: corporate actions
 
-One file per exchange per year: `actions/<ex>_YYYY.parquet`. NSE from 2010, BSE from 2024. Only actions with `ex_date` before the first day of the current month; announced actions with a later ex date are on the API.
+One file per exchange per year: `actions/<ex>_YYYY.parquet`. NSE from 2010, BSE from 2024. Only actions with `ex_date` before the first day of the previous month; announced actions with a later ex date are on the API.
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -106,7 +106,7 @@ One file per exchange per year: `actions/<ex>_YYYY.parquet`. NSE from 2010, BSE 
 
 ### 3. `prices_adjusted/`: back-adjusted prices
 
-One file per exchange per year, up to the end of the previous month. Every raw bhavcopy column, plus:
+One file per exchange per year, up to the end of the month before last. Every raw bhavcopy column, plus:
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -129,7 +129,7 @@ One file per exchange. Each row is one contiguous interval.
 
 ### 5. `metrics/`: returns and rolling stats
 
-One file per exchange per year, up to the last trading day of the previous month. Computed on `adj_close`; volume and turnover on raw values. Daily metrics, including the newest trading day, are on the API (`/v1/metrics`, `/v1/screener`) with a Retail or Pro key.
+One file per exchange per year, up to the last trading day of the month before last. Computed on `adj_close`; volume and turnover on raw values. Daily metrics, including the newest trading day, are on the API (`/v1/metrics`, `/v1/screener`) with a Retail or Pro key.
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -145,7 +145,7 @@ Rolling fields are null until a full window of history exists. No partial window
 
 ### 6. `universe/`: point-in-time liquidity universe
 
-One file per exchange: `universe/<ex>_liquid.parquet`. On the first trading day of each month, instruments are ranked by trailing 63-trading-day mean turnover and the top 500 are kept. Membership uses only data available on the rebalance date, so a name that later delisted still appears in the months it qualified for. This file holds rebalances up to the previous month; the current month's list is on the API (`/v1/universe`).
+One file per exchange: `universe/<ex>_liquid.parquet`. On the first trading day of each month, instruments are ranked by trailing 63-trading-day mean turnover and the top 500 are kept. Membership uses only data available on the rebalance date, so a name that later delisted still appears in the months it qualified for. This file holds rebalances up to the month before last; the last two months' lists are on the API (`/v1/universe`).
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -160,7 +160,7 @@ One file per exchange: `universe/<ex>_liquid.parquet`. On the first trading day 
 
 ### 7. `delivery/nse/`, `delivery/bse/`: delivery quantity and delivery %
 
-One rollup per exchange per year, `delivery/<ex>/year=YYYY/<ex>_YYYY.parquet`, up to the end of the previous month. No ISIN in either source; join to `nse/` or `bse/` on `(date, symbol, series)`.
+One rollup per exchange per year, `delivery/<ex>/year=YYYY/<ex>_YYYY.parquet`, up to the end of the month before last. No ISIN in either source; join to `nse/` or `bse/` on `(date, symbol, series)`.
 
 - `delivery/nse/`: NSE's security-wise delivery position file, 2010 onwards. `EQ` rows only: the source has no `BE`/`BZ` rows, which settle entirely by delivery.
 - `delivery/bse/`: BSE's gross deliverables file, 2024-07-08 onwards like `bse/`, `A`/`B`/`T` rows.
@@ -219,7 +219,7 @@ The API is current to the latest trading day. No key needed for prices, snapshot
 
 ## Caveats
 
-- This dataset stops at the end of the previous month. On the API, same-day rows usually land between 19:00 and 22:00 IST; fetching earlier returns the previous session. `/v1/status` carries `trading_date`, the honest answer to what is current.
+- This dataset stops at the end of the month before last. On the API, same-day rows usually land between 19:00 and 22:00 IST; fetching earlier returns the previous session. `/v1/status` carries `trading_date`, the honest answer to what is current.
 - Bhavcopy occasionally carries anomalies (close outside `[low, high]`, zero-volume rows). The pipeline drops those before publishing.
 - Corporate action feeds are messy at the source. `type = other` keeps events the classifier could not place, with the original text in `raw_subject`.
 - `actions.isin` is as reported and can be a stale post-merger ISIN. The adjusted tree resolves it; join on `symbol_history` if you need the same.

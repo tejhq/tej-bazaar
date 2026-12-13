@@ -71,7 +71,7 @@ FO_STATS_COLS = [
 from pipeline.fo_greeks import compute_fo_greeks, expiry_iv
 from pipeline.unusual import compute_unusual
 from pipeline.parse import parse_bhavcopy
-from pipeline.hf_stage import month_start, stage_for_hf
+from pipeline.hf_stage import StageError, month_start, stage_for_hf
 from pipeline.indices.commands import register as register_indices
 from pipeline.publish import DEFAULT_REPO_ID, PublishError, publish_to_hf
 from pipeline.publish_r2 import DEFAULT_BUCKET as DEFAULT_R2_BUCKET
@@ -523,17 +523,32 @@ def info(
 
 @app.command("hf-stage")
 def hf_stage(
-    src: Annotated[Path, typer.Option("--src", help="Derived tree to copy")],
+    src: Annotated[Path, typer.Option("--src", help="Tree to copy")],
     dst: Annotated[Path, typer.Option("--dst", help="Staging dir for the HF upload")],
     as_of: Annotated[
         str | None, typer.Option("--as-of", help="YYYY-MM-DD, default today (UTC)")
     ] = None,
+    removed_list: Annotated[
+        Path | None,
+        typer.Option(
+            "--removed-list",
+            help="Write the relative paths dropped from the stage, one per line",
+        ),
+    ] = None,
 ) -> None:
-    """Copy the derived tree with metrics and universe cut at the month start."""
+    """Copy a tree with every time series cut at the month start."""
     d = date.fromisoformat(as_of) if as_of else datetime.now(timezone.utc).date()
     cutoff = month_start(d)
-    files = stage_for_hf(src, dst, cutoff)
-    console.print(f"staged {dst}: metrics and universe before {cutoff}, {len(files)} files")
+    try:
+        files, removed = stage_for_hf(src, dst, cutoff)
+    except StageError as e:
+        console.print(f"[red]hf-stage failed[/red]: {e}")
+        raise typer.Exit(code=1) from e
+    if removed_list is not None:
+        removed_list.write_text("".join(f"{r}\n" for r in removed))
+    console.print(
+        f"staged {dst}: rows before {cutoff}, {len(files)} files, {len(removed)} dropped"
+    )
 
 
 @app.command()

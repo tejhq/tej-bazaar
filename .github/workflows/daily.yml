@@ -256,7 +256,7 @@ jobs:
 
       - name: Publish prices to HF
         # data/out holds every year's rollup, pulled for the edge export.
-        # HF lags the API: hf-stage keeps rows before the month start, so the
+        # HF lags the API: hf-stage keeps rows before the first of the previous month, so the
         # current year file is replaced by its filtered copy and files with
         # nothing before the cutoff are deleted on HF. delete-pattern also
         # converges the HF repo to rollup-only by removing stale dailies.
@@ -277,7 +277,7 @@ jobs:
             --delete-pattern "bse/year=*/month=*" \
             "${DEL[@]}" \
             --card hf/README.md \
-            -m "daily: NSE+BSE prices to the end of the previous month"
+            -m "daily: NSE+BSE prices to the end of the month before last"
 
       - name: Summary
         if: always()
@@ -444,7 +444,7 @@ jobs:
           # delete-pattern drops the one-off date-range action files a
           # manual fetch once left beside the per-year files; they would
           # double count for anyone globbing actions/*.parquet.
-          # HF gets every time series only up to the month start (actions by
+          # HF gets every time series only up to the first of the previous month (actions by
           # ex_date); the API and R2 keep the daily files. Files with nothing
           # before the cutoff are deleted on HF.
           tej-bazaar hf-stage --src data/derived --dst data/hf \
@@ -458,7 +458,7 @@ jobs:
             --delete-pattern "actions/*_????????_????????.parquet" \
             --delete-pattern "metrics/*_latest.parquet" \
             "${DEL[@]}" \
-            -m "daily: actions + adjusted + symbol-history + metrics + universe to the end of the previous month"
+            -m "daily: actions + adjusted + symbol-history + metrics + universe to the end of the month before last"
 
       - name: Publish pipeline status (derived)
         run: |
@@ -560,14 +560,16 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_HUB_DISABLE_XET: '1'
         run: |
-          # HF lags the API: rows before the month start only. The sweep may
-          # not cover the year of the previous month (early January), so pull
-          # that rollup too, or HF would keep it cut a month short.
+          # HF lags the API: rows before the first of the previous month
+          # only. The sweep may not cover the years around that cutoff (Jan
+          # and Feb), so pull those rollups too, or HF would keep them short.
           ASOF="${{ needs.prices.outputs.date || needs.prices.outputs.to }}"
-          PREV=$(date -u -d "${ASOF%-*}-01 -1 day" +%Y)
-          tej-bazaar pull-r2 --prefix "delivery/nse/year=$PREV/" \
-            --prefix "delivery/bse/year=$PREV/" \
-            --data-dir data/out --bucket tej-bazaar
+          CUT=$(date -u -d "${ASOF%-*}-01 -1 month" +%Y-%m-01)
+          for Y in $(date -u -d "$CUT -1 day" +%Y) "${CUT%%-*}"; do
+            tej-bazaar pull-r2 --prefix "delivery/nse/year=$Y/" \
+              --prefix "delivery/bse/year=$Y/" \
+              --data-dir data/out --bucket tej-bazaar
+          done
           rm -rf data/out/delivery/*/year=*/month=*
           tej-bazaar hf-stage --src data/out --dst data/hf \
             --as-of "$ASOF" \
@@ -579,7 +581,7 @@ jobs:
             --data-dir data/hf \
             --delete-pattern "delivery/*/year=*/month=*" \
             "${DEL[@]}" \
-            -m "daily: NSE+BSE delivery to the end of the previous month"
+            -m "daily: NSE+BSE delivery to the end of the month before last"
 
       - name: Delivery may lag, but not by three trading days
         # A session missing past its due hour is a ::warning:: only: 18:00 IST

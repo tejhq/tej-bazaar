@@ -122,3 +122,14 @@ def test_restage_replaces_dst(tmp_path: Path):
     _write(dst, "metrics/stale.parquet", pl.DataFrame({"date": [OCT]}))
     stage_for_hf(src, dst, CUT)
     assert not (dst / "metrics/stale.parquet").exists()
+
+
+def test_hf_cutoff_is_first_of_previous_month():
+    from pipeline.hf_stage import hf_cutoff
+
+    assert hf_cutoff(date(2026, 12, 13)) == date(2026, 11, 1)
+    assert hf_cutoff(date(2026, 12, 1)) == date(2026, 11, 1)
+    assert hf_cutoff(date(2026, 12, 31)) == date(2026, 11, 1)
+    assert hf_cutoff(date(2027, 1, 4)) == date(2026, 12, 1)
+    assert hf_cutoff(date(2027, 2, 2)) == date(2027, 1, 1)
+    assert hf_cutoff(date(2027, 3, 1)) == date(2027, 2, 1)

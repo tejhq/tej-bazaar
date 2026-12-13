@@ -4,7 +4,7 @@ the month. The API and R2 keep the daily files."""
 from __future__ import annotations
 
 import shutil
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import polars as pl
@@ -27,6 +27,12 @@ class StageError(RuntimeError):
 
 def month_start(d: date) -> date:
     return d.replace(day=1)
+
+
+def hf_cutoff(d: date) -> date:
+    """First day of the previous month: HF ends at the close of the month
+    before last, so it always trails the API by more than a month."""
+    return month_start(month_start(d) - timedelta(days=1))
 
 
 def date_column(rel: Path) -> str | None:

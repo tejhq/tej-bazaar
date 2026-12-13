@@ -71,7 +71,7 @@ FO_STATS_COLS = [
 from pipeline.fo_greeks import compute_fo_greeks, expiry_iv
 from pipeline.unusual import compute_unusual
 from pipeline.parse import parse_bhavcopy
-from pipeline.hf_stage import StageError, month_start, stage_for_hf
+from pipeline.hf_stage import StageError, hf_cutoff, stage_for_hf
 from pipeline.indices.commands import register as register_indices
 from pipeline.publish import DEFAULT_REPO_ID, PublishError, publish_to_hf
 from pipeline.publish_r2 import DEFAULT_BUCKET as DEFAULT_R2_BUCKET
@@ -536,9 +536,9 @@ def hf_stage(
         ),
     ] = None,
 ) -> None:
-    """Copy a tree with every time series cut at the month start."""
+    """Copy a tree with every time series cut at the start of the previous month."""
     d = date.fromisoformat(as_of) if as_of else datetime.now(timezone.utc).date()
-    cutoff = month_start(d)
+    cutoff = hf_cutoff(d)
     try:
         files, removed = stage_for_hf(src, dst, cutoff)
     except StageError as e:

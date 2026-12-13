@@ -26,7 +26,7 @@ PREFIXES = (
 )
 FILES = {
     "NIFTY 50": re.compile(r"ind_(nifty|nifty50|cnxnifty|s&pcnxnifty)list\.csv$"),
-    "NIFTY NEXT 50": re.compile(r"ind_(junior|niftyjunior|cnxjunior|cnxniftyjunior|niftynext50)list\.csv$"),
+    "NIFTY NEXT 50": re.compile(r"ind_(junior|jrnifty|niftyjunior|cnxjunior|cnxniftyjunior|niftynext50)list\.csv$"),
     "NIFTY 100": re.compile(r"ind_(cnx100|nifty100)list\.csv$"),
     "NIFTY 200": re.compile(r"ind_(cnx200|nifty200)list\.csv$"),
     "NIFTY 500": re.compile(r"ind_(cnx500|nifty500|s&pcnx500)list\.csv$"),
@@ -96,7 +96,7 @@ def fetch_captures(
                 log(f"wayback {index} {ts}: {e}")
                 continue
             try:
-                parse_constituents(body or b"")
+                parse_constituents(body or b"", skip_dummies=True)
             except ConstituentsError as e:
                 log(f"wayback {index} {ts}: {e}")
                 path.rename(bad)

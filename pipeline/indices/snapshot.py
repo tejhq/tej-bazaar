@@ -61,8 +61,11 @@ def _cell(row: list[str], i: int | None) -> str:
     return row[i].strip() if i is not None and i < len(row) else ""
 
 
-def parse_constituents(body: bytes) -> list[dict[str, str]]:
-    """Rows of a `ind_<name>list.csv`. Raises ConstituentsError on anything else."""
+def parse_constituents(body: bytes, *, skip_dummies: bool = False) -> list[dict[str, str]]:
+    """Rows of a `ind_<name>list.csv`. Raises ConstituentsError on anything else.
+
+    `skip_dummies` drops demerger placeholder rows (DUMMY symbols with DUM... pseudo ISINs).
+    """
     text = body.decode("utf-8-sig", errors="replace")
     if "<html" in text[:500].lower():
         raise ConstituentsError("got an HTML page")
@@ -86,6 +89,8 @@ def parse_constituents(body: bytes) -> list[dict[str, str]]:
         if len(r) <= max(si, ii) or not r[si].strip():
             continue
         isin = r[ii].strip().upper()
+        if skip_dummies and r[si].strip().upper().startswith("DUMMY"):
+            continue
         if not ISIN_RE.match(isin):
             raise ConstituentsError(f"bad ISIN {isin!r} for {r[si].strip()}")
         out.append(

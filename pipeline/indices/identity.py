@@ -53,6 +53,7 @@ class Resolver:
     pairs: dict[str, list[tuple[date, str]]] = field(default_factory=lambda: defaultdict(list))
     fixed_symbols: dict[str, list[tuple[date, date, str]]] = field(default_factory=lambda: defaultdict(list))
     fixed_names: dict[str, str] = field(default_factory=dict)
+    fixed_key_symbol: dict[str, list[tuple[date, date, str, str]]] = field(default_factory=lambda: defaultdict(list))
     isin_of_key: dict[str, str] = field(default_factory=dict)
 
     @classmethod
@@ -84,6 +85,7 @@ class Resolver:
 
     def fix_symbol(self, symbol: str, isin: str, start: date, end: date) -> None:
         self.fixed_symbols[symbol.upper()].append((start, end, isin))
+        self.fixed_key_symbol[isin[:9]].append((start, end, isin, symbol.upper()))
         self.isin_of_key.setdefault(isin[:9], isin)
 
     def symbol(self, sym: str, on: date) -> str | None:
@@ -110,7 +112,10 @@ class Resolver:
 
     def symbol_on(self, key: str, on: date) -> tuple[str | None, str | None]:
         """(isin, symbol) a key traded under on `on`, nearest interval if none covers it."""
-        iv = self.key_iv.get(key, [])
+        for a, b, i, s in self.fixed_key_symbol.get(key, ()):
+            if a <= on <= b:
+                return i, s
+        iv = self.key_iv.get(key, []) or self.fixed_key_symbol.get(key, [])
         if not iv:
             return self.isin_of_key.get(key), None
         for a, b, i, s in iv:

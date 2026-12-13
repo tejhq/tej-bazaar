@@ -3,7 +3,7 @@
 #   add: add an event (index, action, symbol or name, effective, release optional)
 #   shift: move matching events from effective to new_effective
 #   symbol: symbol maps to isin from effective to new_effective (open ends allowed)
-#   name: company name maps to isin
+#   name: company name maps to isin; with a symbol, also maps symbol to isin from effective to new_effective
 kind,index,action,symbol,name,isin,release,effective,new_effective,note
 # March 2020 review: NIFTY 50 and NIFTY Bank changes were brought forward to 2020-03-19, every other
 # replacement due 2020-03-27 was declared null and void (ind_prs13052020) and re-reviewed for 2020-06-26.
@@ -40,3 +40,56 @@ add,NIFTY 200,in,TATACOMM,,,ind_prs23082021,2021-09-30,,image-only PDF transcrib
 # ind_prs01122025 words its table as "make the following inclusions to the Nifty Bank index", dated after the table.
 add,NIFTY BANK,in,UNIONBANK,Union Bank of India,,ind_prs01122025,2025-12-31,,
 add,NIFTY BANK,in,YESBANK,Yes Bank Ltd,,ind_prs01122025,2025-12-31,,
+# NIFTY 500 2010 to 2011 identities. Old bhavcopy rows carry no ISIN for securities delisted or renamed early.
+# "cnx500 2010-01-02" = Wayback capture web.archive.org/web/20100102131654id_/http://nseindia.com/content/indices/ind_cnx500list.csv
+symbol,,,HINVDIR,HSBC InvestDirect (India) Ltd,INE800B01013,,,,cnx500 2010-01-02
+symbol,,,DALMIACEM,Dalmia Cement (Bharat) Ltd,INE495A01022,,,2010-09-29,cnx500 2010-01-02; same ISIN trades as DALMIASUG from 2010-09-30
+symbol,,,MID-DAY,Mid-Day Multimedia Ltd,INE747B01016,,,2011-06-14,cnx500 2010-01-02; same ISIN trades as NEXTMEDIA from 2011-06-15
+symbol,,,NIRMA,Nirma Ltd,INE091A01029,,,,cnx500 2010-01-02
+symbol,,,ESSARSHIP,Essar Shipping Ports & Logistics Ltd,INE282A01016,,,2011-05-30,cnx500 2010-01-02
+symbol,,,TV-18,Television Eighteen India Ltd,INE889A01026,,,,cnx500 2010-01-02
+symbol,,,RNRL,Reliance Natural Resources Ltd,INE328H01012,,,,cnx500 2010-01-02; name matching had picked RELIANCE
+symbol,,,KIRLOSOIL,Kirloskar Oil Engines Ltd,INE250A01021,,,2010-06-23,cnx500 2010-01-02; old KOEL renamed Kirloskar Industries (KIRLOSIND) 2010-06-24; today's KIRLOSOIL INE146L listed 2010-12-24
+symbol,,,BINANICEM,Binani Cement Ltd,INE042H01019,,,,chittorgarh.com Binani Cement IPO page (BSE 532849); delisted 2011-05-30
+name,,,ASIANHOTEL,Asian Hotels Ltd,INE363A01014,,,2010-04-06,cnx500 2010-01-02
+name,,,MICRO,Micro Inks Limited,INE056A01014,,,,cnx500 2010-01-02
+name,,,SIRPAPER,Sirpur Paper Mills Ltd,INE202C01010,,,,cnx500 2010-01-02
+name,,,HOPFL,House of Pearl Fashions Ltd,INE940H01014,,,,cnx500 2010-01-02
+name,,,BINANICEM,Binani Cement Ltd,INE042H01019,,,,chittorgarh.com Binani Cement IPO page (BSE 532849)
+name,,,JSWHL,Jindal SouthWest Hold Ltd,INE824G01012,,,,NSE EQUITY_L JSW Holdings Limited (renamed)
+name,,,COREPROTEC,Core Projects & Technologies Ltd,INE247G01024,,,2011-09-06,NSE bhavcopy symbol history; renamed COREEDUTEC 2011-09-07
+name,,,PIPAVAVYD,Pipavav Shipyard Ltd,INE542F01012,,,2011-09-28,NSE bhavcopy symbol history; later PIPAVAVDOC and RNAVAL
+# ind_prs02032012 "Change in S&P CNX 500 Index w.e.f March 7, 2012" is a 404 on niftyindices.com and not on Wayback.
+# Inferred: PROVOGUE last traded 2012-03-06 (suspended for its scheme of arrangement, relisted as PROVOGE INE968G01033 on 2012-03-26),
+# JINDALSAW (excluded 2011-11-22 for its demerger) joins CNX 200 on 2012-04-27 and is in the 2014-01-22 CNX 500 capture; without
+# this pair the CNX 500 has 499 members 2010 to 2012 and PROVOGUE is missing from the 2010-01-02 capture check.
+add,NIFTY 500,out,PROVOGUE,Provogue (India) Ltd,,ind_prs02032012,2012-03-07,,inferred; release PDF missing
+add,NIFTY 500,in,JINDALSAW,Jindal Saw Ltd,,ind_prs02032012,2012-03-07,,inferred; release PDF missing
+# ind_prs23082021 sectoral pages 20 to 24 transcribed from page images (NIFTY Pharma grows from 10 to 20 stocks, no exclusion).
+# Its NIFTY Realty list was replaced by ind_prs15092021 (REIT inclusion revoked), which has a text layer.
+add,NIFTY FMCG,out,JUBLFOOD,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY FMCG,in,RADICO,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY IT,out,OFSS,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY IT,in,LTTS,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY MEDIA,out,DBCORP,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY MEDIA,out,JAGRAN,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY MEDIA,out,TVTODAY,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY MEDIA,in,HATHWAY,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY MEDIA,in,NAZARA,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY MEDIA,in,SAREGAMA,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY METAL,out,MOIL,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY METAL,in,HINDCOPPER,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,ABBOTINDIA,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,APLLTD,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,GLAND,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,GLENMARK,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,GRANULES,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,IPCALAB,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,LAURUSLABS,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,NATCOPHARM,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,PFIZER,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PHARMA,in,STAR,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PRIVATE BANK,out,YESBANK,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY PRIVATE BANK,in,CUB,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY ENERGY,out,HINDPETRO,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed
+add,NIFTY ENERGY,in,ADANITRANS,,,ind_prs23082021,2021-09-30,,image-only PDF transcribed

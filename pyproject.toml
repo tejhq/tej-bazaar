@@ -40,6 +40,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["pipeline*"]
 
+[tool.setuptools.package-data]
+"pipeline.indices" = ["fixes.csv"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

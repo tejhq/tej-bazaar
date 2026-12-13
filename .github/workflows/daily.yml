@@ -53,6 +53,8 @@ concurrency:
 #             private bucket named by the FO_BUCKET repo variable. Not on
 #             HF or the public bucket: F&O is a paid API dataset. Skipped
 #             while FO_BUCKET is unset.
+#   events  - NSE deals, insider, SAST and pledge disclosures into events/
+#             in the same private bucket. Runs on its own, needs no other job.
 # A derived or delivery failure never blocks prices, but it DOES fail the
 # run so GitHub emails on it. No continue-on-error anywhere except the flaky
 # NSE corp-actions website fetch, which falls back to the actions
@@ -649,6 +651,46 @@ jobs:
             --due-hour 20 \
             --grace 3
 
+  events:
+    # NSE bulk/block deals, insider (PIT Reg 7), SAST Reg 29 and Reg 31
+    # pledges. Deals for the latest day plus a trailing 7-day re-pull of
+    # every dataset, upserted into the year files already in the private
+    # FO_BUCKET. Never HF, never the public tej-bazaar bucket. Independent of
+    # the other jobs: a failure here (NSE 403 included) fails only this job.
+    if: ${{ !cancelled() && vars.FO_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      FO_BUCKET: ${{ vars.FO_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: '3.11'
+          enable-cache: false
+          activate-environment: true
+
+      - name: Install pipeline
+        run: uv sync --locked
+
+      - name: Pull NSE symbol history (read only, public bucket)
+        run: |
+          tej-bazaar pull-r2 --prefix symbol_history/nse.parquet \
+            --data-dir data/events --bucket tej-bazaar
+
+      - name: Refresh events into the year files from R2
+        run: |
+          tej-bazaar events refresh --days 7 --data-dir data/events \
+            --from-r2 --bucket "$FO_BUCKET"
+
+      - name: Publish to the private bucket
+        run: |
+          tej-bazaar publish-r2 --data-dir data/events/out --bucket "$FO_BUCKET"
+
   unusual:
     # Unusual-activity flags for NSE, built from adjusted prices, delivery and
     # F&O stats once all three are published. Any of them failing skips this
@@ -696,7 +738,7 @@ jobs:
   alert:
     # Optional webhook (Discord/Slack-compatible JSON). GitHub already emails
     # the workflow's last committer on scheduled-run failure; this is extra.
-    needs: [prices, derived, delivery, fo, unusual]
+    needs: [prices, derived, delivery, fo, events, unusual]
     if: failure() || cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -709,5 +751,5 @@ jobs:
             echo "ALERT_WEBHOOK_URL not set; skipping webhook"; exit 0
           fi
           curl -fsS -X POST -H 'Content-Type: application/json' "$WEBHOOK" -d @- <<JSON
-          {"content":"tej-bazaar daily FAILED for ${{ needs.prices.outputs.date }}: prices=${{ needs.prices.result }} derived=${{ needs.derived.result }} delivery=${{ needs.delivery.result }} fo=${{ needs.fo.result }} unusual=${{ needs.unusual.result }} ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}
+          {"content":"tej-bazaar daily FAILED for ${{ needs.prices.outputs.date }}: prices=${{ needs.prices.result }} derived=${{ needs.derived.result }} delivery=${{ needs.delivery.result }} fo=${{ needs.fo.result }} events=${{ needs.events.result }} unusual=${{ needs.unusual.result }} ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}
           JSON

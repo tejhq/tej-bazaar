@@ -268,12 +268,6 @@ FROM read_parquet('hf://datasets/tejhq/indian-markets/nse/**/*.parquet', union_b
 WHERE symbol = 'RELIANCE' AND date >= '2025-01-01';
 ```
 
-### From R2 (bulk, edge cached)
-
-```bash
-curl -O https://data.tejhq.dev/nse/year=2025/nse_2025.parquet
-```
-
 ### From local parquet (after running the pipeline yourself)
 
 ```python

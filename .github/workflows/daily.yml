@@ -377,12 +377,14 @@ jobs:
             --exchange both \
             --adjusted-dir data/derived/prices_adjusted \
             --actions-dir data/out/actions
+          # --history-dir lands under data/api so it goes to R2 only, for the API.
           tej-bazaar actions adjust \
             --all-years \
             --exchange both \
             --prices-dir data/out \
             --actions-dir data/out/actions \
-            --out-dir data/derived/prices_adjusted
+            --out-dir data/derived/prices_adjusted \
+            --history-dir data/api/prices_history
 
       - name: Stage the corrected actions for publishing
         # The fetch step only produces the current year, and reparse and

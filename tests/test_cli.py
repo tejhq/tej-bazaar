@@ -368,6 +368,30 @@ def test_actions_adjust_writes_adjusted_parquet(tmp_path: Path):
     assert adjusted["adj_close"].to_list() == pytest.approx([100.0, 100.0, 110.0])
 
 
+def test_actions_adjust_writes_one_history_file(tmp_path: Path):
+    prices_dir, actions_dir, out_dir, hist = (tmp_path / d for d in ("out", "actions", "adjusted", "history"))
+    for y in (2023, 2024):
+        _write_prices_parquet(prices_dir, "NSE", y, [
+            ("INE002", date(y, 3, 1), "B", 50.0),
+            ("INE001", date(y, 7, 1), "X", 110.0),
+            ("INE001", date(y, 1, 2), "X", 1000.0),
+        ])
+    _write_actions_parquet(
+        actions_dir, "NSE", 2024, [date(2024, 6, 1)], [{"type": "split", "fv_from": 10.0, "fv_to": 1.0}],
+    )
+    args = ["actions", "adjust", "--exchange", "NSE", "--prices-dir", str(prices_dir),
+            "--actions-dir", str(actions_dir), "--out-dir", str(out_dir), "--history-dir", str(hist)]
+    result = runner.invoke(app, [*args, "--all-years"])
+    assert result.exit_code == 0, result.stdout
+
+    got = pl.read_parquet(hist / "nse.parquet")
+    assert got.select("symbol", "date").rows() == sorted(got.select("symbol", "date").rows())
+    years = pl.concat([pl.read_parquet(out_dir / f"nse_{y}.parquet") for y in (2023, 2024)])
+    assert got.equals(years.sort(["symbol", "date"]))
+    assert got.height == 6
+    assert runner.invoke(app, [*args, "--year", "2024"]).exit_code != 0
+
+
 def test_actions_adjust_applies_a_derived_split_to_isin_less_bars(tmp_path: Path):
     # TATATEA 2010: no ISIN on any bar, and the derived 10:1 split has none either.
     prices_dir, actions_dir, out_dir = tmp_path / "out", tmp_path / "actions", tmp_path / "adjusted"

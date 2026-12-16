@@ -1442,6 +1442,10 @@ def actions_adjust(
         Path,
         typer.Option("--out-dir", help="Directory for adjusted prices parquet"),
     ] = DEFAULT_PRICES_ADJUSTED_DIR,
+    history_dir: Annotated[
+        Optional[Path],
+        typer.Option("--history-dir", help="Also write every year as one <ex>.parquet here (with --all-years)"),
+    ] = None,
 ) -> None:
     """Compute back-adjusted prices using corporate actions.
 
@@ -1458,6 +1462,8 @@ def actions_adjust(
         raise typer.BadParameter("--year and --all-years are mutually exclusive")
     if not all_years and year is None:
         raise typer.BadParameter("provide --year YYYY or --all-years")
+    if history_dir is not None and not all_years:
+        raise typer.BadParameter("--history-dir needs --all-years")
 
     exchanges = _exchanges(exchange)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1491,8 +1497,24 @@ def actions_adjust(
                           f"(face value changes, re-listings)[/dim]")
         for y in years:
             _adjust_one_year(ex, y, prices_dir, actions_dir, out_dir, summary, anchors, chain)
+        if history_dir is not None:
+            _write_history(ex, years, out_dir, history_dir, summary)
 
     console.print(summary)
+
+
+def _write_history(ex: str, years: list[int], adjusted_dir: Path, history_dir: Path, summary: Table) -> None:
+    """Every adjusted year in one symbol-sorted file, so the API reads one stock's
+    whole history from one object instead of one per year."""
+    paths = [adjusted_dir / f"{ex.lower()}_{y}.parquet" for y in years]
+    missing = [p.name for p in paths if not p.exists()]
+    if missing:
+        raise RuntimeError(f"{ex} history not written, missing {', '.join(missing)}")
+    df = pl.concat([pl.read_parquet(p) for p in paths], how="diagonal_relaxed").sort(["symbol", "date"])
+    history_dir.mkdir(parents=True, exist_ok=True)
+    out = history_dir / f"{ex.lower()}.parquet"
+    df.write_parquet(out, compression="zstd", row_group_size=50_000)
+    summary.add_row(ex, "history", str(df.height), "-", str(df.height), str(out))
 
 
 def _chain_for(prices_root: Path, anchors: pl.DataFrame | None = None) -> pl.DataFrame:

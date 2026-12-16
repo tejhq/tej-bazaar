@@ -2349,6 +2349,31 @@ def _fetch_year_dailies_from_r2(
     return local_paths, len(local_paths), cleanup
 
 
+@app.command("combine")
+def combine(
+    src: Annotated[Path, typer.Option("--src", help="Directory of parquet files to join")],
+    out: Annotated[Path, typer.Option("--out", help="Single parquet file to write")],
+    first_year: Annotated[int, typer.Option("--first-year", help="Fail unless every year from here on has rows")],
+    date_col: Annotated[str, typer.Option("--date-col", help="Date column to sort by after symbol")] = "date",
+) -> None:
+    """Join year files into one symbol-sorted file, so the API reads one stock's
+    whole history from one object instead of one per year."""
+    _banner()
+    paths = sorted(src.rglob("*.parquet"))
+    if not paths:
+        console.print(f"[red]no parquet under {src}[/red]")
+        raise typer.Exit(code=1)
+    df = pl.concat([pl.read_parquet(p, hive_partitioning=False) for p in paths], how="diagonal_relaxed")
+    years = set(df[date_col].drop_nulls().dt.year().unique())
+    gaps = sorted(set(range(first_year, max(years, default=first_year) + 1)) - years)
+    if gaps:
+        console.print(f"[red]not written, no rows for {', '.join(map(str, gaps))}[/red]")
+        raise typer.Exit(code=1)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.sort(["symbol", date_col], maintain_order=True).write_parquet(out, compression="zstd", row_group_size=50_000)
+    console.print(f"{out}: {df.height} rows from {len(paths)} files")
+
+
 @app.command("r2-prune")
 def r2_prune(
     prefix: Annotated[

@@ -86,6 +86,9 @@ One file per exchange per calendar year: `prices_adjusted/<ex>_<YYYY>.parquet`.
 The cron also writes every year as one symbol-sorted file,
 `prices_history/<ex>.parquet`, to R2 only (`--history-dir`); the API reads that
 for ranges that span years.
+`delivery_history/<ex>.parquet` and `actions_history/all.parquet` do the same
+for delivery and corporate actions (`tej-bazaar combine`).
+
 Same columns as the bhavcopy, plus:
 
 | Field | Type | Description |

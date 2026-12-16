@@ -395,6 +395,9 @@ jobs:
         run: |
           mkdir -p data/derived/actions
           cp data/out/actions/*.parquet data/derived/actions/
+          # Under data/api, so R2 only.
+          tej-bazaar combine --src data/derived/actions --date-col ex_date \
+            --first-year 2010 --out data/api/actions_history/all.parquet
 
       - name: Audit the adjusted series
         # Informational: a correctly adjusted series has no cliffs, so what
@@ -584,6 +587,19 @@ jobs:
             --delete-pattern "delivery/*/year=*/month=*" \
             "${DEL[@]}" \
             -m "daily: NSE+BSE delivery to the end of the month before last"
+
+      - name: Publish the one-file delivery history to R2
+        # Every year in one file per exchange, for the API. Its own directory,
+        # so the HF step above never sees it.
+        if: steps.fetched.outputs.years != ''
+        run: |
+          tej-bazaar pull-r2 --prefix "delivery/nse/" --prefix "delivery/bse/" \
+            --data-dir data/years --bucket tej-bazaar
+          tej-bazaar combine --src data/years/delivery/nse --first-year 2010 \
+            --out data/history/delivery_history/nse.parquet
+          tej-bazaar combine --src data/years/delivery/bse --first-year 2024 \
+            --out data/history/delivery_history/bse.parquet
+          tej-bazaar publish-r2 --data-dir data/history --bucket tej-bazaar
 
       - name: Delivery may lag, but not by three trading days
         # A session missing past its due hour is a ::warning:: only: 18:00 IST

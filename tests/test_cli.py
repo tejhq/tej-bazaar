@@ -1319,3 +1319,26 @@ def test_compact_from_r2_lists_under_the_prefix(tmp_path: Path, extra: list[str]
     s3.get_paginator.return_value.paginate.assert_called_once_with(
         Bucket="tej-bazaar", Prefix=listed
     )
+
+
+# --- combine -----------------------------------------------------------
+
+
+def test_combine_joins_years_sorted_and_refuses_a_gap(tmp_path: Path):
+    src, out = tmp_path / "delivery" / "nse", tmp_path / "h" / "nse.parquet"
+    for y in (2023, 2024, 2025):
+        p = src / f"year={y}" / f"nse_{y}.parquet"
+        p.parent.mkdir(parents=True)
+        pl.DataFrame({"date": [date(y, 2, 1), date(y, 1, 1), date(y, 1, 1)], "symbol": ["B", "B", "A"],
+                      "year": [y] * 3}).write_parquet(p)
+    args = ["combine", "--src", str(src), "--out", str(out), "--first-year"]
+    result = runner.invoke(app, [*args, "2023"])
+    assert result.exit_code == 0, result.stdout
+    got = pl.read_parquet(out)
+    assert got.height == 9
+    assert got.select("symbol", "date").rows() == sorted(got.select("symbol", "date").rows())
+    out.unlink()
+    assert runner.invoke(app, [*args, "2022"]).exit_code == 1
+    (src / "year=2024" / "nse_2024.parquet").unlink()
+    assert runner.invoke(app, [*args, "2023"]).exit_code == 1
+    assert not out.exists()

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -120,9 +120,37 @@ def year_key(dataset: str, year: int) -> str:
     return f"events/{dataset}/year={year}/{dataset}_{year}.parquet"
 
 
+INSIDER_CONTENT = [
+    "person", "category", "security_type", "txn_type", "mode", "qty", "value",
+    "pre_qty", "post_qty", "trade_from", "trade_to", "isin",
+]  # fmt: skip
+INSIDER_WINDOW = timedelta(days=7)
+
+
+def _insider_cross_symbol(df: pl.DataFrame) -> pl.DataFrame:
+    """Drop copies of one filing recorded under a second symbol of the same ISIN.
+
+    Rows agree on every content field including a non-null ISIN and were
+    broadcast within `INSIDER_WINDOW` of the latest copy, which is kept.
+    """
+    c = INSIDER_CONTENT
+    gone = (
+        df.filter(pl.col("isin").is_not_null())
+        .with_columns(
+            pl.col("symbol").n_unique().over(c).alias("_ns"),
+            pl.col("symbol").sort_by("broadcast_at").last().over(c).alias("_sym"),
+            pl.col("broadcast_at").max().over(c).alias("_ts"),
+        )
+        .filter((pl.col("_ns") > 1) & (pl.col("symbol") != pl.col("_sym")) & (pl.col("_ts") - pl.col("broadcast_at") <= INSIDER_WINDOW))
+        .select("record_id")
+    )
+    return df.join(gone, on="record_id", how="anti")
+
+
 def dedupe(df: pl.DataFrame, dataset: str) -> pl.DataFrame:
     """One row per contract key, the last occurrence winning."""
-    return df.unique(subset=KEYS[dataset], keep="last", maintain_order=True)
+    df = df.unique(subset=KEYS[dataset], keep="last", maintain_order=True)
+    return _insider_cross_symbol(df) if dataset == "insider" else df
 
 
 def sort_rows(df: pl.DataFrame, dataset: str) -> pl.DataFrame:
@@ -162,8 +190,11 @@ def attach_isin(
 
     The interval covering the date wins (the latest interval of a still-trading
     symbol is open-ended). Failing that, the nearest interval of the same
-    symbol within `tolerance_days`. Symbols symbol_history never saw (SME,
-    recent listings) fall back to the current NSE listing files.
+    symbol within `tolerance_days`. A record dated before the first interval of
+    a symbol that only ever mapped to one ISIN takes that ISIN: NSE stamps old
+    filings with the company's current symbol after a rename. Symbols
+    symbol_history never saw (SME, recent listings) fall back to the current
+    NSE listing files.
     """
     if df.is_empty():
         return df
@@ -191,6 +222,18 @@ def attach_isin(
             .group_by("_rid", maintain_order=True)
             .agg(pl.col("isin").first().alias("_isin"))
         )
+        first = (
+            hist.group_by("symbol")
+            .agg(pl.col("isin").n_unique().alias("_n"), pl.col("isin").first().alias("_isin"), pl.col("valid_from").min().alias("_vf"))
+            .filter(pl.col("_n") == 1)
+        )
+        early = (
+            need.filter(~pl.col("_rid").is_in(found["_rid"].implode()))
+            .join(first, on="symbol", how="inner")
+            .filter(pl.col("_d") < pl.col("_vf"))
+            .select("_rid", "_isin")
+        )
+        found = pl.concat([found, early])
     if current:
         known = set(hist["symbol"].to_list()) if not hist.is_empty() else set()
         fb = need.filter(~pl.col("_rid").is_in(found["_rid"].implode()) & ~pl.col("symbol").is_in(list(known)))

@@ -278,3 +278,63 @@ def test_check_json_refuses_html():
         sources._check_json(b"<html>Access Denied</html>")
     with pytest.raises(NseFetchError):
         sources._check_deals_csv(b"<html>")
+
+
+def _insider_row(**kw):
+    base = {
+        "broadcast_at": datetime(2024, 3, 1, 10, 0), "symbol": "NEW", "isin": "INE000A01010", "person": "A",
+        "qty": 100, "value": 5.0, "pre_qty": 10, "post_qty": 110, "mode": "Market Purchase",
+        "trade_from": date(2024, 2, 28), "trade_to": date(2024, 2, 28), "record_id": "1", "filing_id": "f1",
+    }  # fmt: skip
+    return {**base, **kw}
+
+
+def test_insider_dedupe_cross_symbol_same_isin_keeps_latest():
+    df = store.frame(
+        "insider",
+        [
+            _insider_row(symbol="OLD", record_id="1", broadcast_at=datetime(2024, 3, 1, 10, 0)),
+            _insider_row(symbol="NEW", record_id="2", broadcast_at=datetime(2024, 3, 1, 10, 30)),
+            _insider_row(symbol="OLD", record_id="3", qty=7),
+        ],
+    )
+    out = store.dedupe(df, "insider")
+    assert sorted(out["record_id"]) == ["2", "3"]
+
+
+def test_insider_dedupe_keeps_distinct_filings():
+    df = store.frame(
+        "insider",
+        [
+            _insider_row(symbol="AAA", record_id="1", isin="INE000A01010"),
+            _insider_row(symbol="BBB", record_id="2", isin="INE000B01010"),
+            _insider_row(symbol="AAA", record_id="3", isin=None),
+            _insider_row(symbol="CCC", record_id="4", isin="INE000A01010", broadcast_at=datetime(2024, 6, 1)),
+            _insider_row(symbol="AAA", record_id="5", filing_id="f2"),
+        ],
+    )
+    out = store.dedupe(df, "insider")
+    assert sorted(out["record_id"]) == ["1", "2", "3", "4", "5"]
+
+
+def test_attach_isin_renamed_symbol_before_first_interval():
+    hist = pl.DataFrame(
+        {"isin": ["INE155A01022"], "symbol": ["TMPV"], "valid_from": [date(2025, 10, 24)], "valid_to": [date(2026, 12, 11)]}
+    )
+    df = store.frame("insider", [_insider_row(symbol="TMPV", isin=None, broadcast_at=datetime(2018, 8, 20, 21, 21))])
+    out = store.attach_isin(df, hist, {}, on="broadcast_at")
+    assert out["isin"].to_list() == ["INE155A01022"]
+
+
+def test_attach_isin_far_after_last_interval_stays_null():
+    hist = pl.DataFrame(
+        {
+            "isin": ["INE1", "INE2"],
+            "symbol": ["GONE", "LIVE"],
+            "valid_from": [date(2010, 1, 1), date(2010, 1, 1)],
+            "valid_to": [date(2015, 1, 1), date(2026, 1, 1)],
+        }
+    )
+    df = store.frame("insider", [_insider_row(symbol="GONE", isin=None, broadcast_at=datetime(2020, 1, 1))])
+    out = store.attach_isin(df, hist, {}, on="broadcast_at")
+    assert out["isin"].to_list() == [None]

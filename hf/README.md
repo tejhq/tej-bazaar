@@ -49,6 +49,8 @@ End-of-day data for every **NSE** and **BSE** listed equity, built straight from
 
 Current data is on the [TejHQ API](https://api.tejhq.dev). Raw OHLCV is on the free keyless tier. Adjusted prices and delivery need a free key from [tejhq.dev/keys](https://tejhq.dev/keys).
 
+Need these same files up to the latest trading day? Retail and Pro keys download every tree here as whole parquet files through `/v1/bulk`, current to the last close, along with NSE F&O, insider trades, deals and index membership, which are not on HuggingFace. See [bulk downloads](https://tejhq.dev/blog/bulk-parquet-downloads).
+
 No broker, no auth, no scraping. The same data is served at [api.tejhq.dev](https://api.tejhq.dev) and mirrored on Cloudflare R2.
 
 ## Coverage
@@ -215,7 +217,7 @@ actions = load_dataset("tejhq/indian-markets", "actions")
 curl "https://api.tejhq.dev/v1/ohlcv/nse/RELIANCE?from=2024-01-01&to=2024-12-31"
 ```
 
-The API is current to the latest trading day. No key needed for prices, snapshots, actions and the pipeline status at `/v1/status`. Adjusted prices, delivery and symbol history need a free key from [tejhq.dev/keys](https://tejhq.dev/keys). Daily metrics, the current universe, batch, resolve, the screener and NSE F&O need a Retail or Pro key.
+The API is current to the latest trading day. No key needed for prices, snapshots, actions and the pipeline status at `/v1/status`. Adjusted prices, delivery and symbol history need a free key from [tejhq.dev/keys](https://tejhq.dev/keys). Daily metrics, the current universe, batch, resolve, the screener, NSE F&O and whole-file downloads up to the latest close (`/v1/bulk`) need a Retail or Pro key.
 
 ## Caveats
 

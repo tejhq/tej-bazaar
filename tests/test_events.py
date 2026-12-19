@@ -338,3 +338,82 @@ def test_attach_isin_far_after_last_interval_stays_null():
     df = store.frame("insider", [_insider_row(symbol="GONE", isin=None, broadcast_at=datetime(2020, 1, 1))])
     out = store.attach_isin(df, hist, {}, on="broadcast_at")
     assert out["isin"].to_list() == [None]
+
+
+def _hist(rows):
+    return pl.DataFrame(
+        {
+            "isin": [r[0] for r in rows],
+            "symbol": [r[1] for r in rows],
+            "valid_from": [r[2] for r in rows],
+            "valid_to": [r[3] for r in rows],
+        }
+    )
+
+
+def _attach_dates(hist, symbol, days):
+    rows = [_insider_row(symbol=symbol, isin=None, record_id=str(i), broadcast_at=datetime.combine(d, datetime.min.time())) for i, d in enumerate(days)]
+    return store.attach_isin(store.frame("insider", rows), hist, {}, on="broadcast_at")["isin"].to_list()
+
+
+def test_attach_isin_rename_chain_follows_predecessor_isins():
+    hist = _hist([
+        ("INE483S01012", "INFIBEAM", date(2016, 4, 4), date(2017, 8, 31)),
+        ("INE483S01020", "INFIBEAM", date(2017, 9, 1), date(2026, 2, 2)),
+        ("INE483S01020", "CCAVENUE", date(2026, 2, 3), date(2026, 10, 12)),
+        ("INE483S01038", "CCAVENUE", date(2026, 10, 19), date(2026, 12, 11)),
+    ])  # fmt: skip
+    got = _attach_dates(hist, "CCAVENUE", [date(2016, 12, 9), date(2019, 5, 1), date(2026, 11, 1)])
+    assert got == ["INE483S01012", "INE483S01020", "INE483S01038"]
+
+
+def test_attach_isin_multi_hop_rename():
+    hist = _hist([
+        ("INE435A01028", "APPAPER", date(2010, 1, 4), date(2014, 1, 20)),
+        ("INE435A01028", "IPAPPM", date(2014, 1, 21), date(2020, 1, 21)),
+        ("INE435A01028", "ANDPAPER", date(2020, 1, 22), date(2020, 3, 4)),
+        ("INE435A01028", "ANDHRAPAP", date(2020, 3, 5), date(2024, 9, 10)),
+        ("INE435A01051", "ANDHRAPAP", date(2024, 9, 11), date(2026, 12, 11)),
+    ])  # fmt: skip
+    assert _attach_dates(hist, "ANDHRAPAP", [date(2016, 6, 27)]) == ["INE435A01028"]
+
+
+def test_attach_isin_single_isin_symbol_uses_predecessor_older_isin():
+    hist = _hist([
+        ("INE545A01016", "HEG", date(2010, 1, 4), date(2024, 10, 17)),
+        ("INE545A01024", "HEG", date(2024, 10, 18), date(2026, 9, 21)),
+        ("INE545A01024", "HEGAM", date(2026, 9, 22), date(2026, 12, 11)),
+    ])  # fmt: skip
+    assert _attach_dates(hist, "HEGAM", [date(2017, 6, 30), date(2025, 1, 6)]) == ["INE545A01016", "INE545A01024"]
+
+
+def test_attach_isin_no_predecessor_needs_first_serial():
+    hist = _hist([
+        ("INE625X01018", "SILVERTUC", date(2022, 5, 12), date(2024, 1, 1)),
+        ("INE625X01026", "SILVERTUC", date(2024, 1, 2), date(2026, 12, 11)),
+        ("INE632X01022", "SHRENIK", date(2019, 8, 2), date(2020, 3, 1)),
+        ("INE632X01030", "SHRENIK", date(2020, 3, 2), date(2026, 12, 11)),
+    ])  # fmt: skip
+    assert _attach_dates(hist, "SILVERTUC", [date(2018, 3, 14)]) == ["INE625X01018"]
+    assert _attach_dates(hist, "SHRENIK", [date(2017, 8, 23)]) == [None]
+
+
+def test_attach_isin_predecessor_symbol_reused_by_other_issuer_stays_null():
+    hist = _hist([
+        ("INE111A01011", "OLDCO", date(2010, 1, 4), date(2012, 1, 1)),
+        ("INE222B01012", "OLDCO", date(2015, 1, 1), date(2020, 1, 1)),
+        ("INE222B01012", "NEWCO", date(2020, 1, 2), date(2026, 12, 11)),
+    ])  # fmt: skip
+    got = _attach_dates(hist, "NEWCO", [date(2011, 1, 1), date(2013, 6, 1), date(2016, 1, 1)])
+    assert got == [None, None, "INE222B01012"]
+
+
+def test_attach_isin_gap_between_same_isin_intervals():
+    hist = _hist([
+        ("INE900L01010", "MBAPL", date(2015, 1, 1), date(2016, 1, 1)),
+        ("INE900L01010", "MBAPL", date(2018, 1, 1), date(2026, 12, 11)),
+        ("INE111Q01013", "PDSL", date(2015, 1, 1), date(2016, 1, 1)),
+        ("INE111Q01021", "PDSL", date(2018, 1, 1), date(2026, 12, 11)),
+    ])  # fmt: skip
+    assert _attach_dates(hist, "MBAPL", [date(2017, 1, 1)]) == ["INE900L01010"]
+    assert _attach_dates(hist, "PDSL", [date(2017, 1, 1)]) == [None]

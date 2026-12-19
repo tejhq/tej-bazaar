@@ -16,6 +16,8 @@ Commands:
     tej-bazaar publish [--repo REPO] [--data-dir PATH] [--dry-run]
     tej-bazaar indices-snapshot [--data-dir PATH] [--raw-dir PATH]
     tej-bazaar indices-build [--since D] [--data-dir PATH] [--raw-dir PATH]
+    tej-bazaar shareholding fetch (--symbols A,B | --universe | --days N) [--data-dir PATH]
+    tej-bazaar shareholding build [--data-dir PATH]
     tej-bazaar version
 """
 
@@ -64,6 +66,7 @@ from pipeline.fetch import (
 )
 from pipeline.fo import FO_KEY, fetch_nse_fo, fo_csv_name, parse_fo
 from pipeline.fo_stats import compute_fo_stats
+from pipeline.shareholding.commands import register as register_shareholding
 
 FO_STATS_COLS = [
     "date", "instrument", "symbol", "expiry", "strike", "option_type", "close",
@@ -2518,6 +2521,7 @@ def _year_from_actions_filename(p: Path) -> int | None:
 
 
 register_indices(app)
+register_shareholding(app)
 
 
 def main() -> None:

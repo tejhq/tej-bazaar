@@ -178,6 +178,89 @@ def load_isin_ref(symbol_history: Path | None, current_lists: list[Path] | None 
     return hist, current
 
 
+LINEAGE_HOPS = 6
+
+
+def _nearest(need: pl.DataFrame, h: pl.DataFrame, tolerance_days: int) -> pl.DataFrame:
+    cand = need.join(h, on="symbol", how="inner").with_columns(
+        pl.when(pl.col("_d") < pl.col("valid_from"))
+        .then((pl.col("valid_from") - pl.col("_d")).dt.total_days())
+        .when(pl.col("_d") > pl.col("valid_to"))
+        .then((pl.col("_d") - pl.col("valid_to")).dt.total_days())
+        .otherwise(0)
+        .alias("_dist")
+    ).filter(pl.col("_dist") <= tolerance_days)
+    if "_stem" in need.columns:
+        cand = cand.filter(pl.col("isin").str.slice(0, 7) == pl.col("_stem"))
+    return (
+        cand.sort(["_rid", "_dist", "isin"])
+        .group_by("_rid", maintain_order=True)
+        .agg(pl.col("isin").first().alias("_isin"))
+    )
+
+
+def _lineage(need: pl.DataFrame, h: pl.DataFrame, tolerance_days: int) -> pl.DataFrame:
+    """Resolve records dated before or between a symbol's intervals by walking renames backwards.
+
+    The next interval of the symbol after the record date gives an ISIN. If
+    another symbol held that ISIN earlier, the record is either inside that
+    span (same ISIN) or older, in which case the lookup repeats on the older
+    symbol, restricted to the same issuer code. With no earlier holder, the
+    ISIN is taken only when no other ISIN can have preceded it: the symbol
+    only ever had one ISIN, or the ISIN is the issuer's first equity serial.
+    """
+    single = h.group_by("symbol").agg(pl.col("isin").n_unique().alias("_n"))
+    prev = h.select(
+        "isin", pl.col("symbol").alias("_ps"), pl.col("valid_from").alias("_pf"), pl.col("valid_to").alias("_pt")
+    )
+    found = []
+    pending = need.with_columns(pl.lit(None, dtype=pl.Utf8).alias("_stem"))
+    for hop in range(LINEAGE_HOPS):
+        if pending.is_empty():
+            break
+        if hop:
+            hit = _nearest(pending, h, tolerance_days)
+            found.append(hit)
+            pending = pending.filter(~pl.col("_rid").is_in(hit["_rid"].implode()))
+        nxt = (
+            pending.join(h, on="symbol", how="inner")
+            .filter(pl.col("valid_from") > pl.col("_d"))
+            .sort(["_rid", "valid_from"])
+            .group_by("_rid", maintain_order=True)
+            .first()
+            .filter(pl.col("_stem").is_null() | (pl.col("isin").str.slice(0, 7) == pl.col("_stem")))
+            .select("_rid", "symbol", "_d", "_stem", "isin", "valid_from")
+        )
+        k = (
+            nxt.join(prev, on="isin", how="inner")
+            .filter((pl.col("_ps") != pl.col("symbol")) & (pl.col("_pt") < pl.col("valid_from")))
+            .sort(["_rid", "_pt"])
+            .group_by("_rid", maintain_order=True)
+            .last()
+        )
+        found.append(k.filter(pl.col("_pf") <= pl.col("_d")).select("_rid", pl.col("isin").alias("_isin")))
+        orphan = nxt.join(k.select("_rid"), on="_rid", how="anti")
+        earlier = (
+            orphan.join(h.select("symbol", pl.col("isin").alias("_bi"), pl.col("valid_from").alias("_bt")), on="symbol")
+            .filter(pl.col("_bt") <= pl.col("_d"))
+            .sort(["_rid", "_bt"])
+            .group_by("_rid", maintain_order=True)
+            .last()
+        )
+        gap = earlier.filter(pl.col("_bi") == pl.col("isin")).select("_rid", pl.col("isin").alias("_isin"))
+        first = (
+            orphan.join(earlier.select("_rid"), on="_rid", how="anti")
+            .join(single, on="symbol")
+            .filter((pl.col("_n") == 1) | (pl.col("isin").str.slice(9, 2) == "01"))
+            .select("_rid", pl.col("isin").alias("_isin"))
+        )
+        found += [gap, first]
+        pending = k.filter(pl.col("_pf") > pl.col("_d")).select(
+            "_rid", pl.col("_ps").alias("symbol"), "_d", pl.col("isin").str.slice(0, 7).alias("_stem")
+        )
+    return pl.concat(found) if found else pl.DataFrame(schema={"_rid": pl.UInt32, "_isin": pl.Utf8})
+
+
 def attach_isin(
     df: pl.DataFrame,
     hist: pl.DataFrame,
@@ -190,11 +273,10 @@ def attach_isin(
 
     The interval covering the date wins (the latest interval of a still-trading
     symbol is open-ended). Failing that, the nearest interval of the same
-    symbol within `tolerance_days`. A record dated before the first interval of
-    a symbol that only ever mapped to one ISIN takes that ISIN: NSE stamps old
-    filings with the company's current symbol after a rename. Symbols
-    symbol_history never saw (SME, recent listings) fall back to the current
-    NSE listing files.
+    symbol within `tolerance_days`. Records dated before a symbol's history
+    (NSE stamps old filings with the company's current symbol after a rename)
+    are resolved through `_lineage`. Symbols symbol_history never saw (SME,
+    recent listings) fall back to the current NSE listing files.
     """
     if df.is_empty():
         return df
@@ -206,34 +288,12 @@ def attach_isin(
     found = pl.DataFrame(schema={"_rid": pl.UInt32, "_isin": pl.Utf8})
     if not hist.is_empty():
         last = hist["valid_to"].max()
-        h = hist.with_columns(
+        h = hist.select("isin", "symbol", "valid_from", "valid_to").with_columns(
             pl.when(pl.col("valid_to") >= last).then(pl.lit(FAR_FUTURE)).otherwise(pl.col("valid_to")).alias("valid_to")
         )
-        cand = need.join(h, on="symbol", how="inner").with_columns(
-            pl.when(pl.col("_d") < pl.col("valid_from"))
-            .then((pl.col("valid_from") - pl.col("_d")).dt.total_days())
-            .when(pl.col("_d") > pl.col("valid_to"))
-            .then((pl.col("_d") - pl.col("valid_to")).dt.total_days())
-            .otherwise(0)
-            .alias("_dist")
-        ).filter(pl.col("_dist") <= tolerance_days)
-        found = (
-            cand.sort(["_rid", "_dist", "isin"])
-            .group_by("_rid", maintain_order=True)
-            .agg(pl.col("isin").first().alias("_isin"))
-        )
-        first = (
-            hist.group_by("symbol")
-            .agg(pl.col("isin").n_unique().alias("_n"), pl.col("isin").first().alias("_isin"), pl.col("valid_from").min().alias("_vf"))
-            .filter(pl.col("_n") == 1)
-        )
-        early = (
-            need.filter(~pl.col("_rid").is_in(found["_rid"].implode()))
-            .join(first, on="symbol", how="inner")
-            .filter(pl.col("_d") < pl.col("_vf"))
-            .select("_rid", "_isin")
-        )
-        found = pl.concat([found, early])
+        found = _nearest(need, h, tolerance_days)
+        rest = need.filter(~pl.col("_rid").is_in(found["_rid"].implode()))
+        found = pl.concat([found, _lineage(rest, h, tolerance_days)])
     if current:
         known = set(hist["symbol"].to_list()) if not hist.is_empty() else set()
         fb = need.filter(~pl.col("_rid").is_in(found["_rid"].implode()) & ~pl.col("symbol").is_in(list(known)))
@@ -242,6 +302,7 @@ def attach_isin(
                 pl.col("_isin").is_not_null()
             )
             found = pl.concat([found, fb.select("_rid", "_isin")])
+    found = found.unique("_rid", keep="first", maintain_order=True)
     out = work.join(found, on="_rid", how="left").with_columns(pl.coalesce("isin", "_isin").alias("isin"))
     return out.drop("_rid", "_d", "_isin")
 

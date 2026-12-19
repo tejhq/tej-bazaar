@@ -7,6 +7,7 @@ from pipeline.actions import (
     CorporateAction,
     back_adjust,
     compute_action_factors,
+    fill_missing_action_isins,
     resolve_isin_via_symbol_history,
     to_polars,
 )
@@ -419,3 +420,24 @@ def test_an_exact_duplicate_dividend_row_counts_once():
     f = compute_action_factors(to_polars([div, div]), prices)
     assert f.height == 1
     assert f["factor"][0] == pytest.approx((244.55 - 10) / 244.55)
+
+
+def test_fill_missing_action_isins_fills_only_nulls_by_symbol_history():
+    def act(sym, isin, ex):
+        return CorporateAction(
+            exchange="NSE", symbol=sym, isin=isin, company=sym, ex_date=ex,
+            record_date=None, type="split", face_value_from=10.0, face_value_to=1.0,
+        )
+
+    actions = to_polars([
+        act("ETF", None, date(2024, 5, 10)),
+        act("KEEP", "INSTALE", date(2024, 5, 10)),
+        act("NOHIST", None, date(2024, 5, 10)),
+    ])
+    prices = _prices_full([
+        ("ETF", "INOLD", date(2024, 5, 9)),
+        ("ETF", "INNEW", date(2024, 5, 10)),
+        ("KEEP", "INKEEP", date(2024, 5, 9)),
+    ])
+    out = fill_missing_action_isins(actions, prices)
+    assert dict(zip(out["symbol"], out["isin"], strict=True)) == {"ETF": "INOLD", "KEEP": "INSTALE", "NOHIST": None}

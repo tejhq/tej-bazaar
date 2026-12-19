@@ -212,6 +212,21 @@ def resolve_isin_via_symbol_history(
     )
 
 
+def fill_missing_action_isins(actions: pl.DataFrame, prices: pl.DataFrame) -> pl.DataFrame:
+    """Fill null or empty action ISINs by the rule `resolve_isin_via_symbol_history` applies.
+
+    Rows that already carry an ISIN are untouched, and rows with no covering interval stay null.
+    """
+    _require_columns(actions, ["symbol", "ex_date", "isin"])
+    if actions.is_empty():
+        return actions
+    resolved = resolve_isin_via_symbol_history(actions, prices)["isin"]
+    missing = pl.col("isin").is_null() | (pl.col("isin") == "")
+    return actions.with_columns(
+        isin=pl.when(missing).then(resolved).otherwise(pl.col("isin")).cast(pl.Utf8)
+    )
+
+
 def _row_to_action(row: dict) -> CorporateAction:
     return CorporateAction(
         exchange=row["exchange"],

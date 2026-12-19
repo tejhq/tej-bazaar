@@ -352,7 +352,8 @@ jobs:
           tej-bazaar symbol-history build \
             --exchange both \
             --prices-dir data/out \
-            --out-dir data/derived/symbol_history
+            --out-dir data/derived/symbol_history \
+            --actions-dir data/out/actions
 
       - name: Compute adjusted prices (all years)
         # All years, not YTD: a 2026 bonus retroactively rescales every
@@ -376,6 +377,10 @@ jobs:
             --write \
             --exchange both \
             --adjusted-dir data/derived/prices_adjusted \
+            --actions-dir data/out/actions
+          tej-bazaar actions fill-isin \
+            --exchange both \
+            --prices-dir data/out \
             --actions-dir data/out/actions
           # --history-dir lands under data/api so it goes to R2 only, for the API.
           tej-bazaar actions adjust \

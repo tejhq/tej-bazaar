@@ -8,6 +8,7 @@ can build back-adjusted prices.
 from pipeline.actions.back_adjust import (
     back_adjust,
     compute_action_factors,
+    fill_missing_action_isins,
     resolve_isin_via_symbol_history,
 )
 from pipeline.actions.factors import compute_factor, needs_prev_close
@@ -52,6 +53,7 @@ __all__ = [
     "parse_actions",
     "parse_bse_record",
     "parse_nse_record",
+    "fill_missing_action_isins",
     "resolve_isin_via_symbol_history",
     "to_polars",
 ]

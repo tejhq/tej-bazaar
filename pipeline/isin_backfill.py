@@ -21,14 +21,59 @@ import polars as pl
 # instrument. Some 2011 files already carry ISINs for part of the market, before the cutover.
 MAX_GAP_DAYS = 7
 
+# An exchange action carrying an ISIN names the instrument behind a symbol on its ex date. It
+# vouches for the symbol's ISIN-less bars only when it falls inside the run or this soon after it.
+ACTION_WINDOW_DAYS = 180
 
-def isin_anchors(prices: pl.DataFrame) -> pl.DataFrame:
+
+def isin_anchors(prices: pl.DataFrame, actions: pl.DataFrame | None = None) -> pl.DataFrame:
     """Return ``(symbol, isin)`` for symbols continuous across the cutover.
 
     ``prices`` needs ``date``, ``symbol``, ``isin`` and should span both sides
     of the cutover (at least the two years around it). Empty result when
-    there is no cutover in the data.
+    there is no cutover in the data. ``actions`` (``symbol``, ``isin``,
+    ``ex_date``) adds symbols that stopped trading before the cutover.
     """
+    cutover = _cutover_anchors(prices)
+    if actions is None or actions.is_empty():
+        return cutover
+    extra = action_anchors(prices, actions)
+    return pl.concat([cutover, extra.join(cutover, on="symbol", how="anti")]).sort("symbol")
+
+
+def action_anchors(prices: pl.DataFrame, actions: pl.DataFrame) -> pl.DataFrame:
+    """``(symbol, isin)`` for symbols whose ISIN-less bars one action vouches for.
+
+    The symbol's ISIN-less run is its null-ISIN bars. Every action with an ISIN and an ex date from
+    the run's first day to ``ACTION_WINDOW_DAYS`` after its last must agree on one ISIN. Symbols
+    with no such action, or two different ISINs, stay unanchored.
+    """
+    empty = pl.DataFrame(schema={"symbol": pl.Utf8, "isin": pl.Utf8})
+    if prices.is_empty() or actions.is_empty() or "isin" not in prices.columns:
+        return empty
+    runs = (
+        prices.filter(pl.col("isin").is_null() | (pl.col("isin") == ""))
+        .group_by("symbol")
+        .agg(pl.col("date").min().alias("_first"), pl.col("date").max().alias("_last"))
+    )
+    named = actions.filter(pl.col("isin").is_not_null() & (pl.col("isin") != "")).select(
+        "symbol", "isin", "ex_date"
+    )
+    return (
+        named.join(runs, on="symbol", how="inner")
+        .filter(
+            (pl.col("ex_date") >= pl.col("_first"))
+            & (pl.col("ex_date") <= pl.col("_last") + pl.duration(days=ACTION_WINDOW_DAYS))
+        )
+        .group_by("symbol")
+        .agg(pl.col("isin").unique().alias("_isins"))
+        .filter(pl.col("_isins").list.len() == 1)
+        .select("symbol", pl.col("_isins").list.first().alias("isin"))
+        .sort("symbol")
+    )
+
+
+def _cutover_anchors(prices: pl.DataFrame) -> pl.DataFrame:
     if prices.is_empty() or "isin" not in prices.columns:
         return pl.DataFrame(schema={"symbol": pl.Utf8, "isin": pl.Utf8})
     has = prices.filter(pl.col("isin").is_not_null() & (pl.col("isin") != ""))

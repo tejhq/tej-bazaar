@@ -2,7 +2,7 @@ from datetime import date
 
 import polars as pl
 
-from pipeline.isin_backfill import apply_isin_anchors, isin_anchors, series_key
+from pipeline.isin_backfill import action_anchors, apply_isin_anchors, isin_anchors, series_key
 
 
 def _frame():
@@ -62,3 +62,44 @@ def test_symbol_anchor_needs_no_market_wide_cutover():
     rows = [(date(2010, 1, 4), "A", "INA"), (date(2011, 6, 20), "T", None), (date(2011, 6, 22), "T", "INT")]
     a = isin_anchors(pl.DataFrame(rows, schema=["date", "symbol", "isin"], orient="row"))
     assert a.to_dicts() == [{"symbol": "T", "isin": "INT"}]
+
+
+def _acts(rows):
+    return pl.DataFrame(rows, schema=["symbol", "isin", "ex_date"], orient="row")
+
+
+def test_action_anchor_names_a_symbol_delisted_before_the_cutover():
+    prices = pl.DataFrame(
+        [(date(2010, 1, 4), "GONE", None), (date(2010, 9, 2), "GONE", None), (date(2012, 1, 2), "LIVE", "INL")],
+        schema=["date", "symbol", "isin"], orient="row",
+    )
+    acts = _acts([("GONE", "INGONE", date(2010, 9, 20))])
+    assert isin_anchors(prices).to_dicts() == []
+    assert isin_anchors(prices, acts).to_dicts() == [{"symbol": "GONE", "isin": "INGONE"}]
+
+
+def test_action_anchor_ignores_far_or_conflicting_or_reused_symbols():
+    prices = pl.DataFrame(
+        [
+            (date(2010, 1, 4), "FAR", None), (date(2010, 6, 1), "FAR", None),
+            (date(2010, 1, 4), "TWO", None), (date(2010, 6, 1), "TWO", None),
+            (date(2010, 1, 4), "NULLISIN", None),
+        ],
+        schema=["date", "symbol", "isin"], orient="row",
+    )
+    acts = _acts([
+        ("FAR", "INFAR", date(2015, 9, 18)),
+        ("TWO", "INA", date(2010, 3, 1)), ("TWO", "INB", date(2010, 4, 1)),
+        ("NULLISIN", None, date(2010, 3, 1)),
+        ("NOPRICES", "INX", date(2010, 3, 1)),
+    ])
+    assert action_anchors(prices, acts).is_empty()
+
+
+def test_cutover_anchor_wins_over_action_anchor():
+    prices = pl.DataFrame(
+        [(date(2011, 12, 30), "AAA", None), (date(2012, 1, 2), "AAA", "INAAA")],
+        schema=["date", "symbol", "isin"], orient="row",
+    )
+    acts = _acts([("AAA", "INOTHER", date(2011, 12, 30))])
+    assert isin_anchors(prices, acts).to_dicts() == [{"symbol": "AAA", "isin": "INAAA"}]

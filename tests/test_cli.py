@@ -411,6 +411,20 @@ def test_actions_adjust_applies_a_derived_split_to_isin_less_bars(tmp_path: Path
     assert out["isin"].to_list() == [None, None, "INE999"]
 
 
+def test_actions_fill_isin_writes_the_isin_the_symbol_traded_under(tmp_path: Path):
+    prices_dir, actions_dir = tmp_path / "out", tmp_path / "actions"
+    _write_prices_parquet(prices_dir, "NSE", 2024, [
+        ("INOLD", date(2024, 5, 9), "X", 100.0),
+        ("INNEW", date(2024, 5, 10), "X", 10.0),
+    ])
+    _write_actions_parquet(actions_dir, "NSE", 2024, [date(2024, 5, 10)],
+                           [{"type": "split", "fv_from": 10.0, "fv_to": 1.0, "isin": None}])
+    result = runner.invoke(app, ["actions", "fill-isin", "--exchange", "NSE",
+                                 "--prices-dir", str(prices_dir), "--actions-dir", str(actions_dir)])
+    assert result.exit_code == 0, result.stdout
+    assert pl.read_parquet(actions_dir / "nse_2024.parquet")["isin"].to_list() == ["INOLD"]
+
+
 def test_actions_adjust_skips_missing_year(tmp_path: Path):
     # No prices written for 2024; should skip cleanly
     result = runner.invoke(

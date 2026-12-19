@@ -47,6 +47,7 @@ from pipeline.actions import (
     ActionsFetchError,
     back_adjust,
     compute_action_factors,
+    fill_missing_action_isins,
     fetch_bse_actions,
     fetch_nse_actions,
     load_bse_scrip_to_isin,
@@ -128,10 +129,25 @@ def _read_bhavcopy_mixed(paths: Iterable[Path | str]) -> pl.DataFrame:
     return pl.concat(frames, how="vertical_relaxed")
 
 
-def _isin_anchors_for(prices_root: Path) -> pl.DataFrame:
+def _action_isins(actions_dir: Path | None, ex: str) -> pl.DataFrame | None:
+    if actions_dir is None:
+        return None
+    files = sorted(actions_dir.glob(f"{ex.lower()}_*.parquet"))
+    if not files:
+        return None
+    return pl.concat(
+        [pl.read_parquet(f, columns=["symbol", "isin", "ex_date"]) for f in files],
+        how="vertical_relaxed",
+    )
+
+
+def _isin_anchors_for(
+    prices_root: Path, actions: pl.DataFrame | None = None
+) -> pl.DataFrame:
     """Symbol to ISIN map across the legacy cutover, from all years on disk.
 
     Only (date, symbol, isin) are read, so this is cheap even over 16 years.
+    ``actions`` also anchors symbols that stopped trading before the cutover.
     """
     from pipeline.isin_backfill import isin_anchors
 
@@ -142,7 +158,7 @@ def _isin_anchors_for(prices_root: Path) -> pl.DataFrame:
         pl.read_parquet(f, columns=["date", "symbol", "isin"], hive_partitioning=False)
         for f in files
     ]
-    return isin_anchors(pl.concat(frames, how="vertical_relaxed"))
+    return isin_anchors(pl.concat(frames, how="vertical_relaxed"), actions)
 
 
 def _price_years_on_disk(prices_root: Path) -> list[int]:
@@ -1340,6 +1356,49 @@ def actions_derive(
         console.print("[green]written[/green]; now run: actions adjust --all-years")
 
 
+@actions_app.command("fill-isin")
+def actions_fill_isin(
+    exchange: Annotated[
+        ExchangeChoice, typer.Option("--exchange", "-e", case_sensitive=False)
+    ] = ExchangeChoice.BOTH,
+    prices_dir: Annotated[
+        Path, typer.Option("--prices-dir", help="Root of partitioned bhavcopy parquet")
+    ] = DEFAULT_OUT_DIR,
+    actions_dir: Annotated[
+        Path, typer.Option("--actions-dir", help="Directory of action parquet")
+    ] = DEFAULT_ACTIONS_OUT_DIR,
+) -> None:
+    """Fill action rows with no ISIN from the ISIN their symbol traded under before the ex date.
+
+    Derived ETF splits carry no ISIN. This is the match `actions adjust` already makes in memory,
+    written into the published actions so consumers see it too. A row whose symbol has no earlier
+    price history stays null. Run before the final `actions adjust`.
+    """
+    _banner()
+    from pipeline.isin_backfill import apply_isin_anchors
+
+    for ex in _exchanges(exchange):
+        paths = sorted((prices_dir / ex.lower()).rglob("*.parquet"))
+        action_paths = sorted(actions_dir.glob(f"{ex.lower()}_*.parquet"))
+        if not paths or not action_paths:
+            console.print(f"[yellow]skip[/yellow] {ex}: no prices or actions")
+            continue
+        prices = pl.concat(
+            [pl.read_parquet(p, columns=["symbol", "isin", "date"], hive_partitioning=False) for p in paths],
+            how="vertical_relaxed",
+        )
+        prices = apply_isin_anchors(prices, _isin_anchors_for(prices_dir / ex.lower(), _action_isins(actions_dir, ex)))
+        filled = 0
+        for path in action_paths:
+            df = pl.read_parquet(path)
+            out = fill_missing_action_isins(df, prices)
+            n = out["isin"].is_not_null().sum() - df["isin"].is_not_null().sum()
+            if n:
+                out.write_parquet(path)
+                filled += n
+        console.print(f"{ex}: filled {filled} action ISINs")
+
+
 @actions_app.command("audit")
 def actions_audit(
     adjusted_dir: Annotated[
@@ -1486,7 +1545,7 @@ def actions_adjust(
         else:
             years = [year]
 
-        anchors = _isin_anchors_for(prices_dir / ex.lower())
+        anchors = _isin_anchors_for(prices_dir / ex.lower(), _action_isins(actions_dir, ex))
         if not anchors.is_empty():
             console.print(f"[dim]{ex}: backfilling ISIN for {anchors.height} symbols "
                           f"continuous across the legacy cutover[/dim]")
@@ -1645,6 +1704,10 @@ def symbol_history_build(
         Path,
         typer.Option("--out-dir", help="Directory for symbol-history parquet"),
     ] = DEFAULT_SYMBOL_HISTORY_DIR,
+    actions_dir: Annotated[
+        Optional[Path],
+        typer.Option("--actions-dir", help="Actions parquet; its ISINs anchor symbols delisted before 2012"),
+    ] = None,
 ) -> None:
     """Scan all bhavcopy years for an exchange, emit symbol-history parquet.
 
@@ -1672,7 +1735,7 @@ def symbol_history_build(
         prices = _read_bhavcopy_mixed(files)
         from pipeline.isin_backfill import apply_isin_anchors, isin_anchors
 
-        prices = apply_isin_anchors(prices, isin_anchors(prices))
+        prices = apply_isin_anchors(prices, isin_anchors(prices, _action_isins(actions_dir, ex)))
         history = build_symbol_history(prices, ex)
         out_path = out_dir / f"{ex.lower()}.parquet"
         history.write_parquet(out_path)

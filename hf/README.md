@@ -31,6 +31,8 @@ configs:
     data_files: "actions/*_????.parquet"
   - config_name: prices_adjusted
     data_files: "prices_adjusted/*_????.parquet"
+  - config_name: demerger_factors
+    data_files: "demerger_factors/*.parquet"
   - config_name: symbol_history
     data_files: "symbol_history/*.parquet"
   - config_name: metrics
@@ -45,7 +47,7 @@ configs:
 
 # tejhq/indian-markets
 
-End-of-day data for every **NSE** and **BSE** listed equity, built straight from the exchanges' official bhavcopy. Seven parquet trees: raw prices, corporate actions, back-adjusted prices, symbol history, derived metrics, a survivorship-bias-free liquidity universe, and NSE and BSE delivery quantity and delivery %. Every time series here runs to the end of the month before last: rows dated on or after the first day of the previous month are not in this dataset, so it always trails the API by more than a month. Corporate actions follow the same rule by `ex_date`. Symbol history is published in full. The pipeline runs every trading day, so a month's rows appear here once the month after it has ended.
+End-of-day data for every **NSE** and **BSE** listed equity, built straight from the exchanges' official bhavcopy. Seven parquet trees: raw prices, corporate actions, back-adjusted prices, symbol history, derived metrics, a survivorship-bias-free liquidity universe, and NSE and BSE delivery quantity and delivery %, plus a `demerger_factors` sidecar that logs how each demerger was priced. Every time series here runs to the end of the month before last: rows dated on or after the first day of the previous month are not in this dataset, so it always trails the API by more than a month. Corporate actions follow the same rule by `ex_date`. Symbol history is published in full. The pipeline runs every trading day, so a month's rows appear here once the month after it has ended.
 
 Current data is on the [TejHQ API](https://api.tejhq.dev). Raw OHLCV is on the free keyless tier. Adjusted prices and delivery need a free key from [tejhq.dev/keys](https://tejhq.dev/keys).
 
@@ -115,7 +117,13 @@ One file per exchange per year, up to the end of the month before last. Every ra
 | `adj_factor_cumulative` | float64 | Product of factors of all actions with `ex_date` after this row, per instrument chain. `1.0` when none. |
 | `adj_close` | float64 | `close * adj_factor_cumulative`. Continuous through splits, bonuses and dividends. |
 
-Dividend factor follows the NSE convention, `(prev_close - cash) / prev_close`, with `prev_close` taken from the session before the ex date across the full history; several payouts on one ex date are summed. Demergers, rights, buybacks and mergers are not scaled, which is where this series and Yahoo Finance differ by design. Reconciled at 96.88% within 1% of Yahoo Finance adjusted close across 25,329 daily comparisons on 48 symbols; the two outliers, TRENT and ITC, are Yahoo-side (a bonus applied on the wrong date, a demerger scaled into history).
+Dividend factor follows the NSE convention, `(prev_close - cash) / prev_close`, with `prev_close` taken from the session before the ex date across the full history; several payouts on one ex date are summed.
+
+Demergers are scaled by `ex_open / prev_close`. On a demerger ex date the exchange prices the parent without the spun-off business: since 2023 in a special pre-open call auction whose discovered price is the day's open, before that in the normal pre-open. So `V = prev_close - ex_open` is the value per parent share that moved out, and history before the ex date is scaled by `(prev_close - V) / prev_close`. For RELIANCE on 2023-07-20 that gives V = 261.85, the deemed price NSE set for Jio Financial Services, and a factor of 0.908; for ITC on 2025-01-06, V = 26.00 (ITC Hotels at 1:10); for SIEMENS on 2025-04-07, V = 2,478.15 (Siemens Energy India). A demerger is left unscaled, and logged, when the drop at the open is within 2.5 times the stock's own trailing opening-gap volatility or under 1%, when the open is at or above the previous close, when the factor would be below 0.02, when the close and the open disagree by more than about 28%, or when there is no session within 5 days of the ex date or within 10 days before it. Same-day dividends and bonuses are taken out before V is computed. Only rows the corporate-actions feed types as `demerger` are scaled; schemes the feed files as `other` are not. Every decision, applied or not, is in `demerger_factors/`: `isin`, `chain_isin`, `symbol`, `ex_date`, the previous close and ex-date open and close used, `gap_sigma`, `value` (V), `factor`, `method`, `status` (`adjusted` or `skipped`) and `reason` (`deep` flags a factor under 0.3 that was still applied).
+
+Rights issues, buybacks and mergers are still not scaled.
+
+Reconciled at 96.88% within 1% of Yahoo Finance adjusted close across 25,329 daily comparisons on 48 symbols, measured before demergers were scaled; the two outliers then were TRENT (Yahoo applies a bonus on the wrong date) and ITC (Yahoo scaled the hotels demerger into history and this series did not). Yahoo derives its own spin-off factor, so demerger dates can still differ slightly from it.
 
 ### 4. `symbol_history/`: which symbol an ISIN traded under, and when
 

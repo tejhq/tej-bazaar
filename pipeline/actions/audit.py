@@ -14,8 +14,8 @@ Each jump gets a cause from every action on its date:
   * residual: every split, bonus and dividend on the date has a factor other than 1.0 and the step
     is still there, because a factor is wrong, never reached the series, or shares the date with
     another event;
-  * not adjusted: only actions the pipeline leaves unadjusted by design, such as demergers, schemes
-    of arrangement and rights issues (the NSE convention).
+  * not adjusted: only actions the pipeline leaves unadjusted by design, such as demergers it
+    skipped (see `demerger_factors`), schemes of arrangement and rights issues.
 
 Only the last counts as explained. This is the check that catches what the parser misses. Run it
 after `actions adjust`.

@@ -389,7 +389,8 @@ jobs:
             --prices-dir data/out \
             --actions-dir data/out/actions \
             --out-dir data/derived/prices_adjusted \
-            --history-dir data/api/prices_history
+            --history-dir data/api/prices_history \
+            --demerger-dir data/derived/demerger_factors
 
       - name: Stage the corrected actions for publishing
         # The fetch step only produces the current year, and reparse and

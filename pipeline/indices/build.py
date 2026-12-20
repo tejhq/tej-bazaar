@@ -22,6 +22,7 @@ from pipeline.indices.reconstruct import (
     Event,
     Member,
     Timeline,
+    composite_extras,
     frame,
     intervals,
     split_symbols,
@@ -309,8 +310,15 @@ def build(
         val_rows += validate(spec.name, tl, (captures or {}).get(spec.name, []), names_by_key)
     for spec in INDICES:
         if spec.derived_from and all(p in unsplit for p in spec.derived_from) and (indices is None or spec.name in indices):
-            unsplit[spec.name] = union_rows(spec.name, [unsplit[p] for p in spec.derived_from])
+            parts = union_rows(spec.name, [unsplit[p] for p in spec.derived_from])
+            current = set(latest_snap.filter(pl.col("index") == spec.name)["isin_key"])
+            extra = composite_extras(spec.name, parts, [e for e in events if e.index == spec.name], current, res)
+            unsplit[spec.name] = union_rows(spec.name, [parts, extra])
             tls[spec.name] = _timeline_from_rows(spec.name, unsplit[spec.name], since)
+            sz = size_issues(tls[spec.name], end, res)
+            report.append(f"{spec.name}: derived from {' + '.join(spec.derived_from)}, {len(extra)} spans outside them, {len(sz)} off-size segments")
+            report += [f"  outside parts {r['symbol']} {r['valid_from']}..{r['valid_to']} ({r['source']})" for r in extra]
+            report += [f"  size {s}" for s in sz]
             val_rows += validate(spec.name, tls[spec.name], (captures or {}).get(spec.name, []), names_by_key)
             st = anchor_state(anchor_snap, spec.name)
             if st:

@@ -7,7 +7,15 @@ import polars as pl
 from pipeline.indices.build import build, supersede
 from pipeline.indices.identity import Resolver, norm_name
 from pipeline.indices.parse_release import ReleaseEvent
-from pipeline.indices.reconstruct import Event, Member, intervals, split_symbols, union_rows, walk
+from pipeline.indices.reconstruct import (
+    Event,
+    Member,
+    composite_extras,
+    intervals,
+    split_symbols,
+    union_rows,
+    walk,
+)
 from pipeline.indices.snapshot import SnapshotResult, isin_key, write_snapshot
 
 FIX = Path(__file__).parent / "fixtures" / "indices"
@@ -97,6 +105,52 @@ def test_union_rows_merges_moves_between_parts():
         ("K1", D(2012, 1, 1), None, "NIFTY 100"),
         ("K2", D(2012, 1, 1), D(2013, 1, 1), "NIFTY 100"),
     ]
+
+
+def _row(index, key, sym, a, b):
+    return {"index": index, "isin_key": key, "isin": f"{key}011", "symbol": sym, "valid_from": a, "valid_to": b, "source": "release:a.pdf"}
+
+
+def _on(rows, d):
+    return {r["symbol"] for r in rows if r["valid_from"] <= d and (r["valid_to"] is None or r["valid_to"] >= d)}
+
+
+def test_swap_between_parts_is_no_composite_change():
+    n50 = [_row("NIFTY 50", f"INE1{k:02d}A01", f"F{k}", D(2010, 1, 1), None) for k in range(49)]
+    n50 += [_row("NIFTY 50", "INE200A01", "OLD50", D(2010, 1, 1), D(2025, 9, 29)), _row("NIFTY 50", "INE201A01", "NEW50", D(2025, 9, 30), None)]
+    nn50 = [_row("NIFTY NEXT 50", f"INE3{k:02d}A01", f"J{k}", D(2010, 1, 1), None) for k in range(49)]
+    nn50 += [_row("NIFTY NEXT 50", "INE201A01", "NEW50", D(2010, 1, 1), D(2025, 9, 29)), _row("NIFTY NEXT 50", "INE200A01", "OLD50", D(2025, 9, 30), None)]
+    parts = union_rows("NIFTY 100", [n50, nn50])
+    own = [ev(D(2025, 9, 30), "out", "OLD50", "INE200A01", index="NIFTY 100"), ev(D(2025, 9, 30), "in", "NEW50", "INE201A01", index="NIFTY 100")]
+    r = Resolver.from_symbol_history(H)
+    rows = union_rows("NIFTY 100", [parts, composite_extras("NIFTY 100", parts, own, set(), r)])
+    for d in (D(2025, 9, 29), D(2025, 9, 30), D(2026, 1, 1)):
+        assert len(_on(rows, d)) == 100 and {"OLD50", "NEW50"} <= _on(rows, d)
+    assert [(x["valid_from"], x["valid_to"]) for x in rows if x["symbol"] in ("OLD50", "NEW50")] == [(D(2010, 1, 1), None)] * 2
+
+
+def test_composite_keeps_a_member_outside_its_parts():
+    n50 = [_row("NIFTY 50", f"INE1{k:02d}A01", f"F{k}", D(2010, 1, 1), None) for k in range(50)]
+    n50.append(_row("NIFTY 50", "INE900A01", "DVR", D(2016, 4, 1), D(2017, 9, 28)))
+    nn50 = [_row("NIFTY NEXT 50", f"INE3{k:02d}A01", f"J{k}", D(2010, 1, 1), None) for k in range(50)]
+    parts = union_rows("NIFTY 100", [n50, nn50])
+    own = [
+        ev(D(2016, 4, 1), "in", "DVR", "INE900A01", index="NIFTY 100"),
+        ev(D(2020, 6, 26), "out", "DVR", "INE900A01", index="NIFTY 100"),
+        ev(D(2023, 9, 29), "in", "DVR", "INE900A01", index="NIFTY 100"),
+        ev(D(2024, 8, 30), "out", "DVR", "INE900A01", index="NIFTY 100"),
+        ev(D(2021, 1, 1), "in", "GONE", "INE901A01", index="NIFTY 100"),
+    ]
+    r = Resolver.from_symbol_history(H)
+    extra = composite_extras("NIFTY 100", parts, own, set(), r)
+    assert [(x["valid_from"], x["valid_to"]) for x in extra] == [(D(2016, 4, 1), D(2020, 6, 25)), (D(2023, 9, 29), D(2024, 8, 29))]
+    rows = union_rows("NIFTY 100", [parts, extra])
+    assert [(x["valid_from"], x["valid_to"]) for x in rows if x["symbol"] == "DVR"] == [(D(2016, 4, 1), D(2020, 6, 25)), (D(2023, 9, 29), D(2024, 8, 29))]
+    assert len(_on(rows, D(2018, 1, 1))) == 101 and len(_on(rows, D(2021, 1, 1))) == 100 and len(_on(rows, D(2024, 1, 1))) == 101
+    sizes = {"NIFTY 50": 50, "NIFTY NEXT 50": 50}
+    for d in (D(2012, 1, 1), D(2018, 1, 1), D(2025, 1, 1)):
+        assert len(_on(n50, d)) in (sizes["NIFTY 50"], 51) and len(_on(nn50, d)) == sizes["NIFTY NEXT 50"]
+        assert _on(n50, d) | _on(nn50, d) <= _on(rows, d)
 
 
 def test_supersede_keeps_the_later_release():

@@ -1,0 +1,28 @@
+== events: 6031 -> 6031 rows, 0 removed, 0 added
+== membership: 5091 -> 5091 rows, 0 removed, 0 added
+== validation: 103 -> 113 rows, 0 removed, 10 added
+shape: (1, 3)
+┌───────────┬─────┬─────┐
+│ index     ┆ d   ┆ len │
+│ ---       ┆ --- ┆ --- │
+│ str       ┆ str ┆ u32 │
+╞═══════════╪═════╪═════╡
+│ NIFTY 100 ┆ +   ┆ 10  │
+└───────────┴─────┴─────┘
+shape: (10, 6)
+┌───────────┬───────────────┬─────────┬──────────┬───────────────────────────────────────────┬─────┐
+│ index     ┆ snapshot_date ┆ matched ┆ expected ┆ note                                      ┆ d   │
+│ ---       ┆ ---           ┆ ---     ┆ ---      ┆ ---                                       ┆ --- │
+│ str       ┆ date          ┆ i64     ┆ i64      ┆ str                                       ┆ str │
+╞═══════════╪═══════════════╪═════════╪══════════╪═══════════════════════════════════════════╪═════╡
+│ NIFTY 100 ┆ 2017-11-02    ┆ 100     ┆ 101      ┆ wayback; reconstructed 100; missing TATA… ┆ +   │
+│ NIFTY 100 ┆ 2018-06-03    ┆ 100     ┆ 101      ┆ wayback; reconstructed 100; missing TATA… ┆ +   │
+│ NIFTY 100 ┆ 2018-08-03    ┆ 100     ┆ 101      ┆ wayback; reconstructed 100; missing TATA… ┆ +   │
+│ NIFTY 100 ┆ 2018-10-09    ┆ 100     ┆ 101      ┆ wayback; reconstructed 100; missing TATA… ┆ +   │
+│ NIFTY 100 ┆ 2018-12-10    ┆ 100     ┆ 101      ┆ wayback; reconstructed 100; missing TATA… ┆ +   │
+│ NIFTY 100 ┆ 2019-02-01    ┆ 100     ┆ 101      ┆ wayback; reconstructed 100; missing TATA… ┆ +   │
+│ NIFTY 100 ┆ 2019-05-17    ┆ 100     ┆ 101      ┆ wayback; reconstructed 100; missing TATA… ┆ +   │
+│ NIFTY 100 ┆ 2023-08-03    ┆ 101     ┆ 101      ┆ wayback; reconstructed 101; extra JIOFIN… ┆ +   │
+│ NIFTY 100 ┆ 2026-08-27    ┆ 100     ┆ 100      ┆ wayback; reconstructed 100                ┆ +   │
+│ NIFTY 100 ┆ 2026-09-30    ┆ 100     ┆ 100      ┆ wayback; reconstructed 100                ┆ +   │
+└───────────┴───────────────┴─────────┴──────────┴───────────────────────────────────────────┴─────┘

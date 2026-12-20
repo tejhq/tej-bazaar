@@ -242,6 +242,48 @@ def union_rows(index: str, parts: list[list[dict]]) -> list[dict]:
     return out
 
 
+def composite_extras(index: str, union: list[dict], events: list[Event], current: set[str], resolver: Resolver) -> list[dict]:
+    """Spans the composite's own releases hold a security that is in none of its parts.
+
+    NSE can keep a security in a composite outside every part: NIFTY 100 held Tata
+    Motors DVR while it was in neither NIFTY 50 nor NIFTY NEXT 50. An inclusion and
+    the next exclusion of the same security give the span; an inclusion never
+    excluded counts only if the composite's current list still has the security.
+    """
+    by: dict[str, list[Event]] = defaultdict(list)
+    for e in events:
+        k = e.key
+        if k is None and e.name:
+            k = resolver.name(e.name, e.effective if e.action == "in" else e.effective - timedelta(days=1))
+        if k:
+            by[k].append(e)
+    cover: dict[str, list[tuple[date, date | None]]] = defaultdict(list)
+    for r in union:
+        cover[r["isin_key"]].append((r["valid_from"], r["valid_to"]))
+
+    def outside(k: str, a: date, b: date | None) -> bool:
+        return not any(f <= a and (t is None or (b is not None and t >= b)) for f, t in cover[k])
+
+    out = []
+    for k, evs in by.items():
+        evs = sorted((x for g in _group(evs).values() for x in _cancel_pairs(g)), key=lambda e: e.effective)
+        for i, e in enumerate(evs):
+            if e.action != "in":
+                continue
+            nxt = evs[i + 1] if i + 1 < len(evs) else None
+            if nxt is not None and nxt.action != "out":
+                continue
+            if nxt is None and k not in current:
+                continue
+            end = nxt.effective - timedelta(days=1) if nxt else None
+            if end is not None and end < e.effective or not outside(k, e.effective, end):
+                continue
+            isin, sym = resolver.symbol_on(k, e.effective)
+            out.append({"index": index, "isin_key": k, "isin": e.isin or isin, "symbol": e.symbol or sym or "",
+                        "valid_from": e.effective, "valid_to": end, "source": e.source})
+    return out
+
+
 def frame(rows: list[dict]) -> pl.DataFrame:
     cols = list(MEMBERSHIP_SCHEMA)
     return pl.DataFrame([{c: r.get(c) for c in cols} for r in rows], schema=MEMBERSHIP_SCHEMA).sort(

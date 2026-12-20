@@ -96,7 +96,7 @@ Same columns as the bhavcopy, plus:
 | `adj_factor_cumulative` | Float64 | Product of factors of all corporate actions with ex_date > `date` for this instrument chain. `1.0` when no later actions. |
 | `adj_close` | Float64 | `close * adj_factor_cumulative`; continuous through splits, bonuses, dividends. |
 
-Factor conventions: split `fv_to / fv_from`; bonus N:M `M / (N + M)`; dividend `(prev_close - cash) / prev_close` with `prev_close` the close on the session before the ex date, looked up across the full price history so a next-year dividend is priced off its real prior close and not the 31 December one. When several payouts go ex the same day (final plus interim, a special dividend, InvIT interest plus return of capital) `cash_amount` is their sum, taken from the announcement text. Demergers, rights, buybacks and mergers carry factor `1.0`: the series is not scaled for them, which is the NSE convention and differs from Yahoo Finance, which scales history for spin-offs.
+Factor conventions: split `fv_to / fv_from`; bonus N:M `M / (N + M)`; dividend `(prev_close - cash) / prev_close` with `prev_close` the close on the session before the ex date, looked up across the full price history so a next-year dividend is priced off its real prior close and not the 31 December one. When several payouts go ex the same day (final plus interim, a special dividend, InvIT interest plus return of capital) `cash_amount` is their sum, taken from the announcement text. Demergers carry `ex_open / prev_close`: the ex-date open is the price the market set for the parent without the spun-off business (NSE's special pre-open session discovers it, the normal pre-open did before that session existed), so `prev_close - ex_open` is the value that moved out. Noise-sized, missing or implausible cases stay at `1.0`; every decision is written by `actions adjust --demerger-dir` with its prices, V, factor and reason. Rights, buybacks and mergers carry factor `1.0`.
 
 #### 4. Symbol history (`symbol_history/`)
 
@@ -361,7 +361,7 @@ NSE/BSE corporate actions (REST API, BSE scrip-master ISIN lookup)
   → parse (classify split / bonus / dividend / rights / merger)
   → reparse (re-extract cash, ratio and face values from raw_subject; same-day payouts summed)
   → resolve ISIN via symbol-history (handles post-merger ISIN drift)
-  → factors (split: fv_to/fv_from, bonus: d/(n+d), dividend: 1 - cash/prev_close with prev_close from full history; rights, buyback, demerger, merger: 1.0)
+  → factors (split: fv_to/fv_from, bonus: d/(n+d), dividend: 1 - cash/prev_close with prev_close from full history; demerger: ex_open/prev_close with noise and sanity skips; rights, buyback, merger: 1.0)
   → back-adjust (per instrument chain reverse cumprod, polars partition + numpy searchsorted)
   → metrics (returns, 52w hi/lo, avg volume and turnover)
   → universe (monthly top-500 by trailing turnover, point-in-time)
@@ -403,7 +403,8 @@ Adjusted closes for the top 50 NSE names (by mean daily turnover) over
 - Forty-six symbols reconcile at 98.96% to 100%. The two exceptions are
   Yahoo-side: TRENT (Yahoo applies the 1:2 bonus on 2026-01-01, the
   exchange ex-date is 2026-06-04) and ITC (Yahoo scales history for the
-  January 2025 hotels demerger, the NSE convention does not).
+  January 2025 hotels demerger; this report predates demerger scaling
+  here, which now applies a 0.946 factor on that date).
 - Yahoo's dividend factor `1 - cash / prev_close` equals the NSE
   convention `(prev_close - cash) / prev_close`, so the dividend formula
   is not a source of difference.

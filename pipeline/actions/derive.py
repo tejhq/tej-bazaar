@@ -8,8 +8,8 @@ the only evidence is the price itself.
 This module turns that evidence into an action, conservatively. A cliff becomes a derived split
 only when every one of these holds:
 
-  * no corporate action of any kind sits within `NEARBY_DAYS` of the step, so a demerger, rights
-    issue or buyback that the pipeline deliberately does not scale is never overridden;
+  * no corporate action of any kind sits within `NEARBY_DAYS` of the step, so a skipped demerger,
+    a rights issue or a buyback that the pipeline does not scale is never overridden;
   * the implied ratio is within `RATIO_TOLERANCE` of a ratio issuers actually use;
   * the price on both sides is sane and the two bars are consecutive sessions;
   * the instrument is not a rights entitlement, which halves and expires as a matter of course;

@@ -20,16 +20,47 @@ from __future__ import annotations
 import numpy as np
 import polars as pl
 
-from pipeline.actions.factors import compute_factor
+from pipeline.actions.factors import compute_factor, demerger_factor
 from pipeline.actions.schema import CorporateAction
 from pipeline.symbol_history import build_symbol_history
+
+DEMERGER_MAX_PREV_GAP_DAYS = 10
+DEMERGER_MAX_EX_GAP_DAYS = 5
+DEMERGER_NOISE_WINDOW = 120
+DEMERGER_NOISE_MIN_OBS = 20
+
+DEMERGER_AUDIT_SCHEMA: dict[str, pl.DataType] = {
+    "isin": pl.Utf8,
+    "symbol": pl.Utf8,
+    "ex_date": pl.Date,
+    "prev_date": pl.Date,
+    "prev_close": pl.Float64,
+    "session_date": pl.Date,
+    "session_open": pl.Float64,
+    "session_close": pl.Float64,
+    "gap_sigma": pl.Float64,
+    "other_factor": pl.Float64,
+    "value": pl.Float64,
+    "factor": pl.Float64,
+    "method": pl.Utf8,
+    "status": pl.Utf8,
+    "reason": pl.Utf8,
+}
 
 
 def compute_action_factors(
     actions: pl.DataFrame,
     prices: pl.DataFrame,
 ) -> pl.DataFrame:
-    """Compute per-action adjustment factor.
+    """Per-action factors, see `compute_action_factors_with_audit`."""
+    return compute_action_factors_with_audit(actions, prices)[0]
+
+
+def compute_action_factors_with_audit(
+    actions: pl.DataFrame,
+    prices: pl.DataFrame,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Compute per-action adjustment factor, plus the demerger decisions.
 
     For dividend actions, looks up the close on the trading day immediately
     preceding `ex_date` from `prices`. Returns a DataFrame with columns
@@ -38,20 +69,19 @@ def compute_action_factors(
     Actions without an ISIN are dropped: back-adjustment is keyed on ISIN
     so symbol-only rows can't be joined safely against the price series.
 
-    `prices` must have columns (isin, date, close).
+    `prices` must have columns (isin, date, close). Demergers also need
+    `open`; without it they stay at 1.0 and are logged as skipped.
     """
     _require_columns(prices, ["isin", "date", "close"])
+    empty = pl.DataFrame(schema={"isin": pl.Utf8, "ex_date": pl.Date, "factor": pl.Float64})
+    empty_audit = pl.DataFrame(schema=DEMERGER_AUDIT_SCHEMA)
     if actions.height == 0:
-        return pl.DataFrame(
-            schema={"isin": pl.Utf8, "ex_date": pl.Date, "factor": pl.Float64}
-        )
+        return empty, empty_audit
 
     # Drop ISIN-less rows: no join key. The feed sometimes repeats a row exactly; it is one action.
     a = actions.filter(pl.col("isin").is_not_null()).unique(maintain_order=True)
     if a.height == 0:
-        return pl.DataFrame(
-            schema={"isin": pl.Utf8, "ex_date": pl.Date, "factor": pl.Float64}
-        )
+        return empty, empty_audit
 
     # prev_close lookup: for each (isin, ex_date), find max(close) on dates < ex_date.
     # join_asof "backward" finds the closest right row with key <= left.key. We want
@@ -79,10 +109,118 @@ def compute_action_factors(
         isins.append(row["isin"])
         ex_dates.append(row["ex_date"])
 
-    return pl.DataFrame(
+    out = pl.DataFrame(
         {"isin": isins, "ex_date": ex_dates, "factor": factors},
         schema={"isin": pl.Utf8, "ex_date": pl.Date, "factor": pl.Float64},
     )
+    is_dem = (joined["type"] == "demerger").to_list()
+    if not any(is_dem):
+        return out, empty_audit
+
+    other = (
+        out.filter(~pl.Series(is_dem))
+        .group_by("isin", "ex_date")
+        .agg(other_factor=pl.col("factor").product())
+    )
+    dem = joined.filter(pl.col("type") == "demerger").select("isin", "symbol", "ex_date")
+    audit = demerger_audit(dem, prices, other)
+    # One factor per (isin, ex_date): a repeated demerger row adds nothing.
+    seen: set = set()
+    lookup = {(r["isin"], r["ex_date"]): r["factor"] for r in audit.iter_rows(named=True)}
+    new = []
+    for i, row in enumerate(out.iter_rows(named=True)):
+        if not is_dem[i]:
+            new.append(row["factor"])
+            continue
+        key = (row["isin"], row["ex_date"])
+        new.append(1.0 if key in seen else lookup.get(key, 1.0))
+        seen.add(key)
+    return out.with_columns(factor=pl.Series(new, dtype=pl.Float64)), audit
+
+
+def demerger_audit(
+    demergers: pl.DataFrame,
+    prices: pl.DataFrame,
+    other_factors: pl.DataFrame | None = None,
+) -> pl.DataFrame:
+    """One row per (isin, ex_date) demerger: the prices used, V, factor,
+    and whether it was applied.
+
+    `demergers` has (isin, symbol, ex_date). `prices` has (isin, date,
+    close) and `open`. `other_factors` has (isin, ex_date, other_factor).
+    """
+    d = (
+        demergers.filter(pl.col("isin").is_not_null())
+        .unique(["isin", "ex_date"], keep="first", maintain_order=True)
+        .sort(["isin", "ex_date"])
+    )
+    if d.is_empty():
+        return pl.DataFrame(schema=DEMERGER_AUDIT_SCHEMA)
+    if other_factors is not None and not other_factors.is_empty():
+        d = d.join(other_factors, on=["isin", "ex_date"], how="left")
+    else:
+        d = d.with_columns(other_factor=pl.lit(None, dtype=pl.Float64))
+
+    has_open = "open" in prices.columns
+    px = (
+        prices.filter(pl.col("isin").is_in(d["isin"].unique().implode()))
+        .select(
+            "isin", "date",
+            (pl.col("open") if has_open else pl.lit(None)).cast(pl.Float64).alias("open"),
+            pl.col("close").cast(pl.Float64),
+        )
+        .unique(["isin", "date"], keep="first")
+        .sort(["isin", "date"])
+    )
+    px = px.with_columns(
+        gap=(pl.col("open") / pl.col("close").shift(1).over("isin")).log()
+    )
+    d = d.with_columns(_k=pl.col("ex_date") - pl.duration(days=1)).sort(["isin", "_k"])
+    d = d.join_asof(
+        px.select("isin", prev_date="date", prev_close="close"),
+        left_on="_k", right_on="prev_date", by="isin", strategy="backward",
+    ).sort(["isin", "ex_date"])
+    d = d.join_asof(
+        px.select("isin", session_date="date", session_open="open", session_close="close"),
+        left_on="ex_date", right_on="session_date", by="isin", strategy="forward",
+    )
+
+    gaps = {k[0]: g for k, g in px.partition_by("isin", as_dict=True).items()}
+    rows = []
+    for r in d.iter_rows(named=True):
+        g = gaps.get(r["isin"])
+        sigma = None
+        if g is not None:
+            hist = g.filter(pl.col("date") < r["ex_date"]).tail(DEMERGER_NOISE_WINDOW)["gap"].drop_nulls()
+            hist = hist.filter(hist.is_finite())
+            if hist.len() >= DEMERGER_NOISE_MIN_OBS:
+                sigma = float(hist.std())
+        r["gap_sigma"] = sigma
+        stale_prev = r["prev_date"] is None or (r["ex_date"] - r["prev_date"]).days > DEMERGER_MAX_PREV_GAP_DAYS
+        late_session = r["session_date"] is None or (r["session_date"] - r["ex_date"]).days > DEMERGER_MAX_EX_GAP_DAYS
+        if not has_open:
+            dec = demerger_factor(None, None, None, None)
+            reason = "no_open_column"
+        elif stale_prev:
+            dec, reason = demerger_factor(None, None, None, None), "stale_prev_session"
+        elif late_session:
+            dec, reason = demerger_factor(None, None, None, None), "no_ex_session"
+        else:
+            dec = demerger_factor(
+                r["prev_close"], r["session_open"], r["session_close"], sigma,
+                r["other_factor"] or 1.0,
+            )
+            reason = dec.reason
+        r["factor"] = dec.factor
+        r["status"] = dec.status
+        r["reason"] = reason
+        r["method"] = "ex_open"
+        r["value"] = (
+            r["prev_close"] * (r["other_factor"] or 1.0) * (1.0 - dec.factor)
+            if dec.status == "adjusted" else None
+        )
+        rows.append({k: r.get(k) for k in DEMERGER_AUDIT_SCHEMA})
+    return pl.DataFrame(rows, schema=DEMERGER_AUDIT_SCHEMA, orient="row").sort(["ex_date", "isin"])
 
 
 def back_adjust(

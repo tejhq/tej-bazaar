@@ -15,6 +15,7 @@ DATE_COLUMNS = {
     "prices_adjusted": "date",
     "delivery": "date",
     "actions": "ex_date",
+    "demerger_factors": "ex_date",
     "metrics": "date",
     "universe": "rebalance_date",
 }

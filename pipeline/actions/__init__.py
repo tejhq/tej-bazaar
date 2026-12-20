@@ -8,10 +8,17 @@ can build back-adjusted prices.
 from pipeline.actions.back_adjust import (
     back_adjust,
     compute_action_factors,
+    compute_action_factors_with_audit,
+    demerger_audit,
     fill_missing_action_isins,
     resolve_isin_via_symbol_history,
 )
-from pipeline.actions.factors import compute_factor, needs_prev_close
+from pipeline.actions.factors import (
+    DemergerDecision,
+    compute_factor,
+    demerger_factor,
+    needs_prev_close,
+)
 from pipeline.actions.fetch import (
     ActionsFetchError,
     fetch_actions,
@@ -43,6 +50,10 @@ __all__ = [
     "back_adjust",
     "build_scrip_to_isin",
     "compute_action_factors",
+    "compute_action_factors_with_audit",
+    "demerger_audit",
+    "demerger_factor",
+    "DemergerDecision",
     "compute_factor",
     "fetch_actions",
     "fetch_bse_actions",

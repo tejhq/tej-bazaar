@@ -48,7 +48,7 @@ from pipeline import __version__, holidays
 from pipeline.actions import (
     ActionsFetchError,
     back_adjust,
-    compute_action_factors,
+    compute_action_factors_with_audit,
     fill_missing_action_isins,
     fetch_bse_actions,
     fetch_nse_actions,
@@ -1508,6 +1508,10 @@ def actions_adjust(
         Optional[Path],
         typer.Option("--history-dir", help="Also write every year as one <ex>.parquet here (with --all-years)"),
     ] = None,
+    demerger_dir: Annotated[
+        Path | None,
+        typer.Option("--demerger-dir", help="Write every demerger decision (V, factor, status) as <ex>.parquet here"),
+    ] = None,
 ) -> None:
     """Compute back-adjusted prices using corporate actions.
 
@@ -1557,8 +1561,17 @@ def actions_adjust(
         if linked:
             console.print(f"[dim]{ex}: {linked} ISINs linked into instrument chains "
                           f"(face value changes, re-listings)[/dim]")
-        for y in years:
-            _adjust_one_year(ex, y, prices_dir, actions_dir, out_dir, summary, anchors, chain)
+        audit = None
+        for y in sorted(years):
+            a = _adjust_one_year(ex, y, prices_dir, actions_dir, out_dir, summary, anchors, chain)
+            if audit is None:
+                audit = a
+        if demerger_dir is not None and audit is not None:
+            demerger_dir.mkdir(parents=True, exist_ok=True)
+            out = demerger_dir / f"{ex.lower()}.parquet"
+            audit.write_parquet(out)
+            n_adj = audit.filter(pl.col("status") == "adjusted").height
+            summary.add_row(ex, "demergers", "-", str(audit.height), str(n_adj), str(out))
         if history_dir is not None:
             _write_history(ex, years, out_dir, history_dir, summary)
 
@@ -1605,12 +1618,13 @@ def _adjust_one_year(
     summary: Table,
     anchors: pl.DataFrame | None = None,
     chain: pl.DataFrame | None = None,
-) -> None:
+) -> pl.DataFrame | None:
+    """Adjust one year; returns the demerger decisions for actions on or after it."""
     prices_glob = list((prices_dir / ex.lower()).rglob(f"year={year}/**/*.parquet"))
     if not prices_glob:
         console.print(f"[yellow]skip[/yellow] {ex} {year}: no bhavcopy parquet under "
                       f"{prices_dir / ex.lower()}/year={year}")
-        return
+        return None
 
     prices = _read_bhavcopy_mixed(prices_glob)
     if anchors is not None and not anchors.is_empty():
@@ -1632,7 +1646,7 @@ def _adjust_one_year(
     ]
     if not future_action_paths:
         console.print(f"[yellow]skip[/yellow] {ex} {year}: no actions parquet for years >= {year}")
-        return
+        return None
     actions = pl.concat([pl.read_parquet(p) for p in future_action_paths])
 
     # NSE sometimes tags actions to a stale ISIN (e.g. HDFC merger
@@ -1647,9 +1661,10 @@ def _adjust_one_year(
     lookup = prices
     if all_prices_paths:
         all_prices = pl.concat(
-            [pl.read_parquet(p, columns=["symbol", "isin", "date", "close"])
+            [pl.read_parquet(p, columns=[c for c in ("symbol", "isin", "date", "open", "close")
+                                         if c in pl.read_parquet_schema(p)])
              for p in all_prices_paths],
-            how="vertical_relaxed",
+            how="diagonal_relaxed",
         )
         if anchors is not None and not anchors.is_empty():
             from pipeline.isin_backfill import apply_isin_anchors
@@ -1677,12 +1692,23 @@ def _adjust_one_year(
             isin=pl.coalesce("isin", pl.concat_str([pl.lit("sym:"), pl.col("symbol")]))
         )
 
-    factors = compute_action_factors(keyed(actions).drop("_isin_raw"), keyed(lookup))
+    keyed_lookup = keyed(lookup)
+    factors, audit = compute_action_factors_with_audit(keyed(actions).drop("_isin_raw"), keyed_lookup)
+    # The sidecar names the ISIN the parent traded under on the ex-date session, not the chain id.
+    traded = keyed_lookup.select(
+        "isin", session_date="date", _traded=pl.col("_isin_raw").cast(pl.Utf8)
+    ).unique(["isin", "session_date"], keep="first")
+    audit = (
+        audit.join(traded, on=["isin", "session_date"], how="left")
+        .with_columns(chain_isin=pl.col("isin"), isin=pl.coalesce("_traded", "isin"))
+        .drop("_traded")
+    )
     adjusted = restore_isin(back_adjust(keyed(prices), factors))
     out_path = out_dir / f"{ex.lower()}_{year}.parquet"
     adjusted.write_parquet(out_path)
     summary.add_row(ex, str(year), str(prices.height), str(actions.height),
                     str(adjusted.height), str(out_path))
+    return audit.with_columns(exchange=pl.lit(ex)).select("exchange", *audit.columns)
 
 
 symbol_history_app = typer.Typer(

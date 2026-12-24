@@ -15,3 +15,5 @@ data/out/
 logs/
 # Local sweep artifacts
 data/api/
+# Local fundamentals cache (raw listings, XBRL archive, outputs)
+data/fundamentals/

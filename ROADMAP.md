@@ -137,7 +137,7 @@ Daily NSE derivatives bhavcopy: one row per contract per day (futures and option
 - [x] `fo` cron job: fetch, fold into the year rollup on `FO_BUCKET`, warn on a late file, fail after 3 trading days. Skipped while `FO_BUCKET` is unset
 - [ ] Backfill from 2010 (local, user-run) into `FO_BUCKET`
 - [ ] Legacy lot sizes (pre 2024-07-08): derive from open interest, which is always a multiple of the lot, or from NSE lot-size circulars
-- [ ] Serving in tej-api (Retail and Pro only): `/v1/fo/chain/{symbol}?date=&expiry=`, `/v1/fo/futures/{symbol}`, `/v1/fo/contract` history, `/v1/fo/expiries/{symbol}`
+- [ ] Serving in tej-api (Retail and Quant only): `/v1/fo/chain/{symbol}?date=&expiry=`, `/v1/fo/futures/{symbol}`, `/v1/fo/contract` history, `/v1/fo/expiries/{symbol}`
 - [ ] Later: derived PCR, max pain, OI buildup, rollover %, continuous futures with roll, implied volatility and greeks
 - [ ] Later: BSE derivatives (SENSEX, BANKEX options)
 - Out of scope: tick and 1-minute data (no public source, NSE sells it)

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--IFIndAs V2.1 (26-06-2026)--><xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:in-capmkt="http://www.sebi.gov.in/xbrl/2026-01-31/in-capmkt" xmlns:in-capmkt-ent="http://www.sebi.gov.in/xbrl/IntegratedFinance_IndAS/2026-01-31/in-capmkt/in-capmkt-ent" xmlns:in-capmkt-roles="http://www.sebi.gov.in/xbrl/IntegratedFinance_IndAS/2026-01-31/in-capmkt-roles" xmlns:in-capmkt-types="http://www.sebi.gov.in/xbrl/2026-01-31/in-capmkt-types" xmlns:iso4217="http://www.xbrl.org/2003/iso4217" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:negated="http://www.xbrl.org/2009/role/negated" xmlns:net="http://www.xbrl.org/2009/role/net" xmlns:nonnum="http://www.xbrl.org/dtr/type/non-numeric" xmlns:num="http://www.xbrl.org/dtr/type/numeric" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xbrldt="http://xbrl.org/2005/xbrldt" xmlns:xl="http://www.xbrl.org/2003/XLink" xmlns:xlink="http://www.w3.org/1999/xlink"><xbrli:context id="OneD"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">532540</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="FourD"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">532540</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-04-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:unit id="INR"><xbrli:measure>iso4217:INR</xbrli:measure></xbrli:unit>
+<xbrli:unit id="INRPerShare"><xbrli:divide><xbrli:unitNumerator><xbrli:measure>iso4217:INR</xbrli:measure></xbrli:unitNumerator><xbrli:unitDenominator><xbrli:measure>xbrli:shares</xbrli:measure></xbrli:unitDenominator></xbrli:divide></xbrli:unit>
+<in-capmkt:Symbol contextRef="OneD">TCS</in-capmkt:Symbol>
+<in-capmkt:ISIN contextRef="OneD">INE467B01029</in-capmkt:ISIN>
+<in-capmkt:NameOfTheCompany contextRef="OneD">Tata Consultancy Services Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:TypeOfCompany contextRef="OneD">Main Board</in-capmkt:TypeOfCompany>
+<in-capmkt:DateOfStartOfFinancialYear contextRef="OneD">2026-04-01</in-capmkt:DateOfStartOfFinancialYear>
+<in-capmkt:DateOfBoardMeetingWhenFinancialResultsWereApproved contextRef="OneD">2026-10-08</in-capmkt:DateOfBoardMeetingWhenFinancialResultsWereApproved>
+<in-capmkt:DescriptionOfPresentationCurrency contextRef="OneD">INR</in-capmkt:DescriptionOfPresentationCurrency>
+<in-capmkt:LevelOfRounding contextRef="OneD">Crores</in-capmkt:LevelOfRounding>
+<in-capmkt:TypeOfReportingPeriod contextRef="OneD">Quarterly</in-capmkt:TypeOfReportingPeriod>
+<in-capmkt:DateOfStartOfReportingPeriod contextRef="OneD">2026-07-01</in-capmkt:DateOfStartOfReportingPeriod>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="OneD">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:WhetherResultsAreAuditedOrUnaudited contextRef="OneD">Audited</in-capmkt:WhetherResultsAreAuditedOrUnaudited>
+<in-capmkt:NatureOfReportStandaloneConsolidated contextRef="OneD">Consolidated</in-capmkt:NatureOfReportStandaloneConsolidated>
+<in-capmkt:RevenueFromOperations contextRef="OneD" decimals="-7" unitRef="INR">731880000000</in-capmkt:RevenueFromOperations>
+<in-capmkt:OtherIncome contextRef="OneD" decimals="-7" unitRef="INR">13370000000</in-capmkt:OtherIncome>
+<in-capmkt:Income contextRef="OneD" decimals="-7" unitRef="INR">745250000000</in-capmkt:Income>
+<in-capmkt:FinanceCosts contextRef="OneD" decimals="-7" unitRef="INR">2520000000</in-capmkt:FinanceCosts>
+<in-capmkt:DepreciationDepletionAndAmortisationExpense contextRef="OneD" decimals="-7" unitRef="INR">12620000000</in-capmkt:DepreciationDepletionAndAmortisationExpense>
+<in-capmkt:Expenses contextRef="OneD" decimals="-7" unitRef="INR">558870000000</in-capmkt:Expenses>
+<in-capmkt:ExceptionalItemsBeforeTax contextRef="OneD" decimals="-7" unitRef="INR">0</in-capmkt:ExceptionalItemsBeforeTax>
+<in-capmkt:ProfitBeforeTax contextRef="OneD" decimals="-7" unitRef="INR">186380000000</in-capmkt:ProfitBeforeTax>
+<in-capmkt:TaxExpense contextRef="OneD" decimals="-7" unitRef="INR">47040000000</in-capmkt:TaxExpense>
+<in-capmkt:ProfitLossForPeriod contextRef="OneD" decimals="-7" unitRef="INR">139440000000</in-capmkt:ProfitLossForPeriod>
+<in-capmkt:ProfitOrLossAttributableToOwnersOfParent contextRef="OneD" decimals="-7" unitRef="INR">138940000000</in-capmkt:ProfitOrLossAttributableToOwnersOfParent>
+<in-capmkt:PaidUpValueOfEquityShareCapital contextRef="OneD" decimals="-7" unitRef="INR">3620000000</in-capmkt:PaidUpValueOfEquityShareCapital>
+<in-capmkt:FaceValueOfEquityShareCapital contextRef="OneD" decimals="INF" unitRef="INRPerShare">1</in-capmkt:FaceValueOfEquityShareCapital>
+<in-capmkt:BasicEarningsLossPerShareFromContinuingOperations contextRef="OneD" decimals="INF" unitRef="INRPerShare">38.37</in-capmkt:BasicEarningsLossPerShareFromContinuingOperations>
+<in-capmkt:DilutedEarningsLossPerShareFromContinuingOperations contextRef="OneD" decimals="INF" unitRef="INRPerShare">38.37</in-capmkt:DilutedEarningsLossPerShareFromContinuingOperations>
+<in-capmkt:BasicEarningsLossPerShareFromContinuingAndDiscontinuedOperations contextRef="OneD" decimals="INF" unitRef="INRPerShare">38.37</in-capmkt:BasicEarningsLossPerShareFromContinuingAndDiscontinuedOperations>
+<in-capmkt:DilutedEarningsLossPerShareFromContinuingAndDiscontinuedOperations contextRef="OneD" decimals="INF" unitRef="INRPerShare">38.37</in-capmkt:DilutedEarningsLossPerShareFromContinuingAndDiscontinuedOperations>
+<in-capmkt:DateOfStartOfReportingPeriod contextRef="FourD">2026-04-01</in-capmkt:DateOfStartOfReportingPeriod>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="FourD">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:WhetherResultsAreAuditedOrUnaudited contextRef="FourD">Audited</in-capmkt:WhetherResultsAreAuditedOrUnaudited>
+<in-capmkt:NatureOfReportStandaloneConsolidated contextRef="FourD">Consolidated</in-capmkt:NatureOfReportStandaloneConsolidated>
+<in-capmkt:RevenueFromOperations contextRef="FourD" decimals="-7" unitRef="INR">1454630000000</in-capmkt:RevenueFromOperations>
+<in-capmkt:OtherIncome contextRef="FourD" decimals="-7" unitRef="INR">29050000000</in-capmkt:OtherIncome>
+<in-capmkt:Income contextRef="FourD" decimals="-7" unitRef="INR">1483680000000</in-capmkt:Income>
+<in-capmkt:FinanceCosts contextRef="FourD" decimals="-7" unitRef="INR">5250000000</in-capmkt:FinanceCosts>
+<in-capmkt:DepreciationDepletionAndAmortisationExpense contextRef="FourD" decimals="-7" unitRef="INR">25010000000</in-capmkt:DepreciationDepletionAndAmortisationExpense>
+<in-capmkt:Expenses contextRef="FourD" decimals="-7" unitRef="INR">1111180000000</in-capmkt:Expenses>
+<in-capmkt:ExceptionalItemsBeforeTax contextRef="FourD" decimals="-7" unitRef="INR">-6680000000</in-capmkt:ExceptionalItemsBeforeTax>
+<in-capmkt:ProfitBeforeTax contextRef="FourD" decimals="-7" unitRef="INR">365820000000</in-capmkt:ProfitBeforeTax>
+<in-capmkt:TaxExpense contextRef="FourD" decimals="-7" unitRef="INR">92280000000</in-capmkt:TaxExpense>
+<in-capmkt:ProfitLossForPeriod contextRef="FourD" decimals="-7" unitRef="INR">273540000000</in-capmkt:ProfitLossForPeriod>
+<in-capmkt:ProfitOrLossAttributableToOwnersOfParent contextRef="FourD" decimals="-7" unitRef="INR">272330000000</in-capmkt:ProfitOrLossAttributableToOwnersOfParent>
+<in-capmkt:PaidUpValueOfEquityShareCapital contextRef="FourD" decimals="-7" unitRef="INR">3620000000</in-capmkt:PaidUpValueOfEquityShareCapital>
+<in-capmkt:FaceValueOfEquityShareCapital contextRef="FourD" decimals="INF" unitRef="INRPerShare">1</in-capmkt:FaceValueOfEquityShareCapital>
+<in-capmkt:BasicEarningsLossPerShareFromContinuingOperations contextRef="FourD" decimals="INF" unitRef="INRPerShare">75.27</in-capmkt:BasicEarningsLossPerShareFromContinuingOperations>
+<in-capmkt:DilutedEarningsLossPerShareFromContinuingOperations contextRef="FourD" decimals="INF" unitRef="INRPerShare">75.27</in-capmkt:DilutedEarningsLossPerShareFromContinuingOperations>
+<in-capmkt:BasicEarningsLossPerShareFromContinuingAndDiscontinuedOperations contextRef="FourD" decimals="INF" unitRef="INRPerShare">75.27</in-capmkt:BasicEarningsLossPerShareFromContinuingAndDiscontinuedOperations>
+<in-capmkt:DilutedEarningsLossPerShareFromContinuingAndDiscontinuedOperations contextRef="FourD" decimals="INF" unitRef="INRPerShare">75.27</in-capmkt:DilutedEarningsLossPerShareFromContinuingAndDiscontinuedOperations>
+</xbrli:xbrl>

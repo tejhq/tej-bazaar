@@ -875,12 +875,12 @@ def test_actions_reparse_adds_the_dividend_of_a_bonus_line_once(tmp_path: Path):
     no_subject = CorporateAction("NSE", "Z", "I3", "Z", date(2018, 9, 21), None, "split")
     rest = [dup, dup, derived, no_subject, replace(no_subject, type="dividend")]
     expected = to_polars([bonus, dividend, *rest, bonus, dividend])
-    to_polars([bonus, *rest, bonus]).write_parquet(adir / "nse_2018.parquet")
-    expected.write_parquet(adir / "nse_2019.parquet")
+    to_polars([bonus, *rest, bonus]).write_parquet(adir / "nse_2022.parquet")
+    expected.write_parquet(adir / "nse_2023.parquet")
     for _ in range(2):
         r = runner.invoke(app, ["actions", "reparse", "--actions-dir", str(adir)])
         assert r.exit_code == 0, r.stdout
-        for name in ("nse_2018.parquet", "nse_2019.parquet"):
+        for name in ("nse_2022.parquet", "nse_2023.parquet"):
             assert pl.read_parquet(adir / name).equals(expected), name
 
 

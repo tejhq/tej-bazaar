@@ -122,7 +122,9 @@ def compute_action_factors_with_audit(
         .group_by("isin", "ex_date")
         .agg(other_factor=pl.col("factor").product())
     )
-    dem = joined.filter(pl.col("type") == "demerger").select("isin", "symbol", "ex_date")
+    dem = joined.filter(pl.col("type") == "demerger").select(
+        "isin", "symbol", "ex_date", *(["basis"] if "basis" in joined.columns else [])
+    )
     audit = demerger_audit(dem, prices, other)
     # One factor per (isin, ex_date): a repeated demerger row adds nothing.
     seen: set = set()
@@ -146,8 +148,10 @@ def demerger_audit(
     """One row per (isin, ex_date) demerger: the prices used, V, factor,
     and whether it was applied.
 
-    `demergers` has (isin, symbol, ex_date). `prices` has (isin, date,
-    close) and `open`. `other_factors` has (isin, ex_date, other_factor).
+    `demergers` has (isin, symbol, ex_date) and optionally `basis`, set only by
+    `pipeline.actions.curated`: `close` prices from the ex-date close, `open` from
+    the open even when the close disagrees. `prices` has (isin, date, close) and
+    `open`. `other_factors` has (isin, ex_date, other_factor).
     """
     d = (
         demergers.filter(pl.col("isin").is_not_null())
@@ -206,15 +210,19 @@ def demerger_audit(
         elif late_session:
             dec, reason = demerger_factor(None, None, None, None), "no_ex_session"
         else:
+            basis = r.get("basis")
             dec = demerger_factor(
-                r["prev_close"], r["session_open"], r["session_close"], sigma,
+                r["prev_close"],
+                r["session_close"] if basis == "close" else r["session_open"],
+                None if basis == "open" else r["session_close"],
+                sigma,
                 r["other_factor"] or 1.0,
             )
             reason = dec.reason
         r["factor"] = dec.factor
         r["status"] = dec.status
         r["reason"] = reason
-        r["method"] = "ex_open"
+        r["method"] = "ex_close" if r.get("basis") == "close" else "ex_open"
         r["value"] = (
             r["prev_close"] * (r["other_factor"] or 1.0) * (1.0 - dec.factor)
             if dec.status == "adjusted" else None

@@ -32,6 +32,7 @@ from __future__ import annotations
 import polars as pl
 
 from pipeline.actions.audit import Jump
+from pipeline.actions.curated import curated_dates
 from pipeline.actions.schema import ACTION_SCHEMA, CorporateAction
 
 # A corporate action this close to the step means the step is already accounted for, or is an
@@ -89,6 +90,8 @@ def derive_splits(
     if actions is not None and not actions.is_empty():
         for sym, ex in actions.select("symbol", "ex_date").iter_rows():
             nearby.setdefault(sym, []).append(ex)
+    for sym, ex in curated_dates():
+        nearby.setdefault(sym, []).append(ex)
     out: list[CorporateAction] = []
     for j in jumps:
         # Only a step with nothing announced on its date, whatever the audit makes of it.

@@ -1211,11 +1211,18 @@ def actions_reparse(
     time. When the extractor improves (multi-part dividends, par value
     notes) the stored files are stale until re-fetched; this rewrites them
     from the text they already carry, adding the dividend row of a bonus,
-    split or rights line that also declares one. Idempotent, runs in the
+    split or rights line that also declares one, then applies the sourced
+    corrections in `pipeline/actions/curated.csv`. Idempotent, runs in the
     cron before the adjust step.
     """
     from collections import Counter
 
+    from pipeline.actions.curated import (
+        curated_dates,
+        curated_split_rows,
+        curated_types,
+        is_curated,
+    )
     from pipeline.actions.derive import is_derived
     from pipeline.actions.parse import _classify, _dividend_alongside, _extract_details
 
@@ -1229,8 +1236,12 @@ def actions_reparse(
     table.add_column("Rows", justify="right")
     table.add_column("Changed", justify="right", style="green")
     cols = ["type", "ratio_num", "ratio_den", "cash_amount", "face_value_from", "face_value_to"]
+    listed = set(curated_dates())
     for path in files:
         df = pl.read_parquet(path)
+        ex = path.name.split("_")[0].upper()
+        added = curated_split_rows(_year_from_actions_filename(path)) if ex == "NSE" else []
+        kept_isin = {(r["symbol"], r["ex_date"]): r["isin"] for r in df.iter_rows(named=True) if is_curated(r["raw_subject"])}
         # A bonus, split or rights line that also declares a dividend gives two rows, and a file holds
         # both, or only the first if it was written before that. Rows that share every column but the
         # parsed ones are one announcement, standing for as many records as it has rows of any one
@@ -1242,6 +1253,8 @@ def actions_reparse(
         rows: list[dict] = []
         for row in df.iter_rows(named=True):
             t, subj = row["type"], row["raw_subject"]
+            if is_curated(subj) or (is_derived(subj) and ex == "NSE" and (row["symbol"], row["ex_date"]) in listed):
+                continue
             # Rows derived from a price step carry a note, not an announcement; reparsing their
             # text would classify them as "other" and throw away the ratio.
             if is_derived(subj):
@@ -1258,10 +1271,12 @@ def actions_reparse(
             # face value split written "Fv Splt Frm Rs 10 To Re 1" was stored as "other" and its
             # factor silently stayed 1.0 however well the details parsed.
             kind = _classify(subj) if subj else t
-            rows.append({**row, **dict(zip(cols, (kind, *_extract_details(kind, subj or ""))))})
+            for k in curated_types(ex, row["symbol"], row["ex_date"], kind):
+                rows.append({**row, **dict(zip(cols, (k, *_extract_details(k, subj or ""))))})
             cash = _dividend_alongside(kind, subj or "")
             if cash is not None:
                 rows.append({**row, **dict(zip(cols, ("dividend", None, None, cash, None, None)))})
+        rows += [{**r, "isin": kept_isin.get((r["symbol"], r["ex_date"]))} for r in added]
         new = pl.DataFrame(rows, schema=df.schema)
         # Rows rewritten, added or dropped. Compared as whole rows, so a None filled with a value
         # counts: != gave null for it, and a file whose only changes were of that kind was never
@@ -1653,7 +1668,9 @@ def _adjust_one_year(
     if not future_action_paths:
         console.print(f"[yellow]skip[/yellow] {ex} {year}: no actions parquet for years >= {year}")
         return None
-    actions = pl.concat([pl.read_parquet(p) for p in future_action_paths])
+    from pipeline.actions.curated import with_price_basis
+
+    actions = with_price_basis(pl.concat([pl.read_parquet(p) for p in future_action_paths]))
 
     # NSE sometimes tags actions to a stale ISIN (e.g. HDFC merger
     # legacy). Re-resolve each action's ISIN against what its symbol
@@ -1699,7 +1716,8 @@ def _adjust_one_year(
         )
 
     keyed_lookup = keyed(lookup)
-    factors, audit = compute_action_factors_with_audit(keyed(actions).drop("_isin_raw"), keyed_lookup)
+    keyed_actions = keyed(actions).drop("_isin_raw").with_columns(symbol="filed_symbol")
+    factors, audit = compute_action_factors_with_audit(keyed_actions, keyed_lookup)
     # The sidecar names the ISIN the parent traded under on the ex-date session, not the chain id.
     traded = keyed_lookup.select(
         "isin", session_date="date", _traded=pl.col("_isin_raw").cast(pl.Utf8)

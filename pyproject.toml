@@ -42,6 +42,7 @@ include = ["pipeline*"]
 
 [tool.setuptools.package-data]
 "pipeline.indices" = ["fixes.csv"]
+"pipeline.actions" = ["curated.csv"]
 
 [tool.ruff]
 line-length = 100

@@ -1,0 +1,259 @@
+symbol,ex_date,verdict,new_company,raw_return,adjusted_before,adjusted_after,evidence
+ZENITHSTL,2010-03-04,demerger,Birla Precision Technologies,-0.2434,-0.2434,-0.0749,https://bseindia.com/bseplus/AnnualReport/522105/5221050310.pdf
+BFUTILITIE,2010-03-11,demerger,BF Investment,-0.1483,-0.1483,0.0051,https://www.indiainfoline.com/company/bf-investment-ltd/summary
+ZEEMEDIA,2010-04-15,demerger,Zee Entertainment Enterprises (regional channels),-0.7565,-0.7565,0.0,https://niftyindices.com/Press_Release/ind_prs12042010.pdf
+ALICON,2010-04-21,demerger,Enkei Wheels (India),-0.3333,-0.3333,-0.0647,https://bseindia.com/HIS_ANN_RPT/HISTANNR/2010/ALICON_CASTALLOY_LTD-531147-MARCH-2010.PDF
+RNRL,2010-05-07,market fall,,-0.2297,-0.2297,-0.2297,no scheme on record; price fall not sourced one by one
+KESARENT,2010-05-13,demerger,Kesar Terminals & Infrastructure,-0.5586,-0.5586,0.0,https://trendlyne.com/equity/board-meeting/KESARENT/732/kesar-enterprises-ltd-board_meeting
+ECEIND,2010-05-26,rights issue,,-0.2493,-0.2493,-0.2493,2010-05-26 rights: Rights 1:1 @ Premium Rs.90/-
+GRASIM,2010-05-26,demerger,Samruddhi Cement,-0.2071,-0.2071,-0.0704,https://niftyindices.com/Press_Release/ind_prs20052010.pdf
+REIAGROLTD,2010-06-07,rights issue,,-0.2522,-0.2522,-0.2522,2010-06-07 rights: Rights 2:1 @ Premium Rs.18.50
+RNRL,2010-07-05,market fall,,-0.276,-0.276,-0.276,no scheme on record; price fall not sourced one by one
+DVL,2010-07-15,unknown,,,,,"no source found; no earlier price series, so nothing to adjust"
+SURANAT&P,2010-08-17,demerger,Surana Ventures,-0.6659,-0.6659,-0.0,https://www.business-standard.com/article/companies/surana-telecom-restructures-its-solar-business-109112500134_1.html
+HARRMALAYA,2010-08-31,demerger,Sentinel Tea and Exports (STEL Holdings),-0.2794,-0.2794,-0.0406,https://niftyindices.com/Press_Release/ind_prs27082010.pdf
+FEL,2010-09-17,demerger,Future Mall Management (Future Market Networks),0.0632,0.0632,0.0632,https://niftyindices.com/Press_Release/ind_prs16092010.pdf
+FELDVR,2010-09-17,demerger,Future Mall Management (Future Market Networks),-0.0326,-0.0326,-0.0326,https://niftyindices.com/Press_Release/ind_prs16092010.pdf
+DALMIASUG,2010-09-24,demerger,Dalmia Bharat Enterprises,-0.7094,-0.7094,-0.1411,https://niftyindices.com/Press_Release/ind_prs22092010.pdf
+ZEEL,2010-10-07,demerger,Zee Learn,-0.0066,0.0002,0.0002,https://niftyindices.com/Press_Release/ind_prs01102010.pdf
+TCI,2010-10-20,demerger,TCI Developers,-0.1305,-0.1305,-0.0671,https://www.dnaindia.com/business/report-transport-corporation-set-to-demerge-realty-business-1386136/amp
+CELEBRITY,2010-10-26,demerger,Indian Terrain Fashions,-0.4809,-0.4809,-0.0761,https://www.business-standard.com/article/companies/celebrity-fashions-gets-court-nod-110090600010_1.html
+TEXINFRA,2010-11-01,demerger,Texmaco Rail & Engineering,-0.5943,0.0142,0.0,https://www.indiainfoline.com/company/texmaco-rail-engineering-ltd/summary
+BILPOWER,2010-11-03,demerger,Bil Energy Systems,-0.1086,-0.1086,-0.0311,https://www.business-standard.com/article/companies/bilpower-to-demerge-unit-110030900190_1.html
+WELCORP,2010-12-03,market fall,,-0.2698,-0.2698,-0.2698,no scheme on record; price fall not sourced one by one
+RUCHISOYA,2010-12-08,market fall,,-0.2797,-0.2797,-0.2797,no scheme on record; price fall not sourced one by one
+WEIZMANIND,2010-12-08,demerger,Weizmann Forex; Karma Energy,-0.6691,-0.6671,-0.1177,https://www.indiainfoline.com/company/weizmann-ltd/summary
+NEXTMEDIA,2011-01-20,demerger,Jagran Prakashan (print business),-0.7824,-0.7824,0.0813,https://niftyindices.com/Press_Release/ind_prs18012011.pdf
+HINDMOTOR,2011-01-27,capital reduction,,,,,https://niftyindices.com/Press_Release/ind_prs18012011.pdf
+MPHASIS,2011-02-25,market fall,,-0.2808,-0.2808,-0.2808,no scheme on record; price fall not sourced one by one
+VTL,2011-03-29,demerger,Vardhman Special Steels,-0.0631,-0.0631,-0.0631,https://niftyindices.com/Press_Release/ind_prs23032011.pdf
+ALEMBICLTD,2011-04-11,demerger,Alembic Pharmaceuticals,-0.6461,-0.6461,0.0,https://niftyindices.com/Press_Release/ind_prs06042011.pdf
+EMBDL,2011-04-21,demerger,Indiabulls Wholesale Services,-0.0618,-0.0618,-0.0618,https://niftyindices.com/Press_Release/ind_prs19042011.pdf
+TRIVENI,2011-05-03,demerger,Triveni Turbine,-0.5996,-0.5996,0.0,https://niftyindices.com/Press_Release/ind_prs27042011.pdf
+SUNTV,2011-06-02,market fall,,-0.2785,-0.2785,-0.2785,no scheme on record; price fall not sourced one by one
+GTL,2011-06-20,market fall,,-0.6218,-0.6218,-0.6218,no scheme on record; price fall not sourced one by one
+GTLINFRA,2011-06-20,market fall,,-0.4274,-0.4274,-0.4274,no scheme on record; price fall not sourced one by one
+KSOILS,2011-06-20,market fall,,-0.2137,-0.2137,-0.2137,no scheme on record; price fall not sourced one by one
+ADANIENT,2011-07-29,market fall,,-0.2136,-0.2136,-0.2136,no scheme on record; price fall not sourced one by one
+KSOILS,2011-08-16,market fall,,-0.3135,-0.3135,-0.3135,no scheme on record; price fall not sourced one by one
+BANG,2011-08-24,demerger,Thomas Scott (India),-0.1246,-0.1246,-0.0353,https://www.indiainfoline.com/company/thomas-scott-india-ltd/summary
+ORIENTCER,2011-11-11,demerger,Orient Refractories,-0.6633,0.0102,0.0,https://www.indiainfoline.com/company/orient-ceratech-ltd/summary
+RENUKA,2011-11-14,market fall,,-0.2561,-0.2561,-0.2561,no scheme on record; price fall not sourced one by one
+ARIHANT,2011-11-21,market fall,,-0.2131,-0.2131,-0.2131,no scheme on record; price fall not sourced one by one
+JINDALSAW,2011-11-22,demerger,Hexa Tradex,-0.0759,-0.0759,-0.0224,https://niftyindices.com/Press_Release/ind_prs17112011.pdf
+EMBDL,2011-12-07,demerger,Indiabulls Infrastructure and Power,-0.101,-0.101,0.0282,https://niftyindices.com/Press_Release/ind_prs01122011.pdf
+GVT&D,2011-12-14,demerger,Smartgrid Automation (Schneider Electric Infrastructure),-0.2383,-0.2383,-0.1609,https://niftyindices.com/Press_Release/ind_prs12122011.pdf
+PIRPHYTO,2011-12-23,demerger,Piramal Healthcare (NCE research unit),-0.9245,-0.9245,0.0,https://bseindia.com/bseplus/AnnualReport/500302/5003020312.pdf
+PAISALO,2012-01-05,unknown,,0.1434,0.1434,0.1434,scheme with S. E. Power; share entitlement not confirmed; price rose 14%
+UTISUNDER,2012-01-16,market fall,,-0.3304,-0.3304,-0.3304,thinly traded fund; ratio is not a unit split
+IGL,2012-04-10,market fall,,-0.339,-0.339,-0.339,no scheme on record; price fall not sourced one by one
+INFOMEDIA,2012-06-12,demerger,Network18 Media & Investments (publishing),-0.1925,-0.1925,-0.0443,https://www.afaqs.com/news/media/34763_infomedia18s-publishing-business-demerged-and-consolidated-within-network18-publishing
+TULIP,2012-07-26,market fall,,-0.2602,-0.2602,-0.2602,no scheme on record; price fall not sourced one by one
+NRBBEARING,2012-10-23,demerger,NRB Industrial Bearings,-0.0992,-0.0992,-0.0204,https://stocksandsecurities.adityabirlacapital.com/markets/company-background/41859
+HDIL,2013-01-24,market fall,,-0.2265,-0.2265,-0.2265,no scheme on record; price fall not sourced one by one
+COREEDUTEC,2013-02-25,market fall,,-0.624,-0.624,-0.624,no scheme on record; price fall not sourced one by one
+COREEDUTEC,2013-02-27,market fall,,-0.4581,-0.4581,-0.4581,no scheme on record; price fall not sourced one by one
+SUZLON,2013-02-28,market fall,,-0.3402,-0.3402,-0.3402,no scheme on record; price fall not sourced one by one
+NHPC,2013-03-04,market fall,,-0.2413,-0.2413,-0.2413,no scheme on record; price fall not sourced one by one
+ORIENTPPR,2013-03-07,demerger,Orient Cement,-0.8037,-0.8037,-0.05,https://niftyindices.com/Press_Release/ind_prs05032013.pdf
+PARRYSUGAR,2013-03-21,demerger,EID Parry (Haliyal and Sankili units),-0.62,-0.62,0.0101,https://www.eidparry.com/wp-content/themes/eid/pdf/ar/AR-2012-13.pdf
+BODALCHEM,2013-03-25,market fall,,-0.2588,-0.2588,-0.2588,no scheme on record; price fall not sourced one by one
+WIPRO,2013-04-09,demerger,Wipro Enterprises,-0.1228,-0.1228,-0.0327,https://www.business-standard.com/article/markets/wipro-dips-11-post-demerger-of-non-it-biz-113040900063_1.html
+INFY,2013-04-12,market fall,,-0.2126,-0.2126,-0.2126,no scheme on record; price fall not sourced one by one
+FEL,2013-04-17,demerger,Peter England Fashions and Retail,-0.0909,-0.0909,0.0101,https://niftyindices.com/Press_Release/ind_prs11042013.pdf
+FELDVR,2013-04-17,demerger,Peter England Fashions and Retail,-0.1684,-0.1684,-0.0368,https://niftyindices.com/Press_Release/ind_prs11042013.pdf
+OPTOCIRCUI,2013-05-31,market fall,,-0.377,-0.377,-0.377,no scheme on record; price fall not sourced one by one
+OPTOCIRCUI,2013-06-10,market fall,,-0.2373,-0.2373,-0.2373,no scheme on record; price fall not sourced one by one
+APOLLOTYRE,2013-06-13,market fall,,-0.2545,-0.2545,-0.2545,no scheme on record; price fall not sourced one by one
+FEL,2013-06-21,demerger,Future Lifestyle Fashions,-0.3293,-0.3293,0.0,https://www.business-standard.com/article/news-cm/future-retail-crashes-on-turning-ex-scheme-of-arrangement-113062100462_1.html
+FELDVR,2013-06-21,demerger,Future Lifestyle Fashions,-0.1998,-0.1998,-0.0011,https://www.business-standard.com/article/news-cm/future-retail-crashes-on-turning-ex-scheme-of-arrangement-113062100462_1.html
+CENTURYPLY,2013-07-18,demerger,Star Ferro and Cement,-0.1341,-0.1341,-0.05,https://cemnet.com/News/story/129282/century-plyboards-to-demerge-two-divisions-india.html
+FINANTECH,2013-08-01,market fall,,-0.645,-0.645,-0.645,no scheme on record; price fall not sourced one by one
+IRB,2013-08-01,market fall,,-0.2524,-0.2524,-0.2524,no scheme on record; price fall not sourced one by one
+FINANTECH,2013-08-02,market fall,,-0.2304,-0.2304,-0.2304,no scheme on record; price fall not sourced one by one
+RANBAXY,2013-09-16,market fall,,-0.3034,-0.3034,-0.3034,no scheme on record; price fall not sourced one by one
+MARICO,2013-11-01,demerger,Marico Kaya Enterprises,-0.0116,-0.0116,-0.0116,https://niftyindices.com/Press_Release/ind_prs29102013.pdf
+GENUSPOWER,2014-01-09,demerger,Genus Paper & Boards,-0.1285,-0.1285,0.047,https://bseindia.com/HIS_ANN_RPT/HISTANNR/2014/GENUS_PAPER_&_BOARDS_LTD-538961-MARCH-2014.PDF
+COROENGG,2014-01-14,rights issue,,-0.8396,-0.8396,-0.8396,2014-01-13 rights: Rights 91:10 @ Premium Rs.10/- Per Share
+WHEELS,2014-02-13,rights issue,,-0.2892,-0.2892,-0.2892,2014-02-13 rights: Rights 51:20 @ Premium Rs.390/- Per Equity Share
+WELCORP,2014-02-18,demerger,Welspun Enterprises,-0.0133,-0.0133,-0.0133,https://www.business-standard.com/article/companies/welspun-to-focus-on-pipe-plates-biz-demerge-other-units-113060300898_1.html
+PGIL,2014-05-30,demerger,PDS Multinational Fashions,-0.2913,-0.2913,0.0019,https://www.business-standard.com/article/news-cm/pearl-global-inds-sanctions-scheme-of-arrangement-114031100743_1.html
+LAKSHVILAS,2014-07-25,rights issue,,-0.261,-0.2543,-0.2543,2014-07-25 rights: Dividend Re1/- Per Share + Rights Issue 5:6 | 2014-07-25 dividend: Dividend Re1/- Per Share + Rights Issue 5:6
+DVL,2014-09-18,demerger,Dhunseri Tea & Industries,-0.1571,-0.1571,-0.05,https://www.indiainfoline.com/company/dhunseri-tea-industries-ltd-management/summary/44085
+NCC,2014-09-18,rights issue,,-0.3445,-0.3445,-0.3445,2014-09-18 rights: Rights 7 : 6 @ Premium Rs 18/- Per Share
+DLF,2014-10-14,market fall,,-0.2856,-0.2856,-0.2856,no scheme on record; price fall not sourced one by one
+M50,2014-10-16,market fall,,-0.3125,-0.3125,-0.3125,thinly traded fund; ratio is not a unit split
+MANAKSIA,2014-12-04,demerger,Manaksia Steels; Coated Metals; Industries; Aluminium,-0.6228,-0.6228,0.05,https://www.business-standard.com/article/news-cm/manaksia-fixes-record-date-for-scheme-of-arrangement-114112500590_1.html
+INTELLECT,2015-01-16,not a demerger,,0.0584,0.0584,0.0584,NSE subject: record date to ascertain eligible members; price rose
+BALKRISIND,2015-03-24,demerger,Nirvikara Paper Mills (Balkrishna Paper Mills),-0.0174,-0.0174,-0.0174,https://www.indiainfoline.com/company/balkrishna-paper-mills-ltd/summary
+ARVIND,2015-05-28,demerger,Arvind Infrastructure,0.0632,0.0632,0.0632,https://www.business-standard.com/article/markets/arvind-gains-as-stock-quotes-ex-demerger-115052800487_1.html
+ADANIENT,2015-06-03,demerger,Adani Ports; Adani Power; Adani Transmission,-0.8277,-0.8277,0.0,https://www.business-standard.com/article/pti-stories/adani-enterprises-shares-fall-on-demerger-115060300960_1.html
+UNITECH,2015-06-03,market fall,,-0.3569,-0.3569,-0.3569,no scheme on record; price fall not sourced one by one
+SUNTV,2015-06-08,market fall,,-0.2182,-0.2182,-0.2182,no scheme on record; price fall not sourced one by one
+MASTEK,2015-06-12,demerger,Majesco,-0.66,-0.66,-0.007,https://www.business-standard.com/article/markets/mastek-tanks-70-on-demerger-of-insurance-biz-115061200174_1.html
+AMTEKAUTO,2015-08-19,market fall,,-0.306,-0.306,-0.306,no scheme on record; price fall not sourced one by one
+AMTEKAUTO,2015-08-20,market fall,,-0.2872,-0.2872,-0.2872,no scheme on record; price fall not sourced one by one
+AMTEKAUTO,2015-08-24,market fall,,-0.2541,-0.2541,-0.2541,no scheme on record; price fall not sourced one by one
+WOCKPHARMA,2015-08-24,market fall,,-0.2141,-0.2141,-0.2141,no scheme on record; price fall not sourced one by one
+ISENSEX,2015-09-01,market fall,,-0.2132,-0.2132,-0.2132,thinly traded fund; ratio is not a unit split
+AMTEKAUTO,2015-09-03,market fall,,-0.3498,-0.3498,-0.3498,no scheme on record; price fall not sourced one by one
+GOKUL,2015-09-16,demerger,Gokul Agro Resources,-0.0821,-0.0821,-0.0821,https://www.indiainfoline.com/company/gokul-agro-resources-ltd/summary
+ASHIMASYN,2015-10-30,rights issue,,-0.2114,-0.2114,-0.2114,2015-10-30 rights: Rights : 24:10 At Par
+JSL,2015-11-19,demerger,Jindal Stainless (Hisar),-0.6087,-0.6087,0.05,https://www.business-standard.com/article/news-cm/jindal-stainless-fixes-record-date-115111300727_1.html
+STAN,2015-11-30,not a demerger,,,,,NSE subject: cash-out
+ICNX100,2016-01-13,market fall,,-0.2162,-0.2162,-0.2162,thinly traded fund; ratio is not a unit split
+ABIRLANUVO,2016-01-20,demerger,Pantaloons Fashion & Retail (ABFRL),-0.5729,-0.5729,-0.1125,https://www.business-standard.com/article/markets/aditya-birla-nuvo-turns-ex-scheme-of-arrangement-116012000210_1.html
+MFSL,2016-01-27,demerger,Max India; Max Ventures and Industries,-0.2608,-0.2608,0.05,https://www.business-standard.com/article/pti-stories/max-india-shares-to-trade-ex-demerger-from-jan-27-116012001025_1.html
+CROMPGREAV,2016-02-03,market fall,,-0.2173,-0.2173,-0.2173,no scheme on record; price fall not sourced one by one
+3PLAND,2016-02-11,demerger,Pudumjee Paper Products,-0.0449,-0.0449,-0.0449,https://www.business-standard.com/article/pti-stories/pudumjee-grp-wraps-up-3-way-demerger-merges-biz-into-new-firm-116022400746_1.html
+AMJLAND,2016-02-11,demerger,Pudumjee Paper Products,-0.2886,-0.2886,-0.05,https://www.business-standard.com/article/pti-stories/pudumjee-grp-wraps-up-3-way-demerger-merges-biz-into-new-firm-116022400746_1.html
+CGPOWER,2016-03-15,demerger,Crompton Greaves Consumer Electricals,-0.7167,-0.7167,-0.1698,https://www.business-standard.com/article/markets/crompton-greaves-turns-ex-demerger-116031500192_1.html
+GRANDFONRY,2016-03-21,capital reduction,,,,,NSE subject
+SABTN,2016-03-22,demerger,TV Vision; SAB Events & Governance Now Media,-0.3174,-0.3174,0.0381,https://www.business-standard.com/article/companies/sri-adhikari-brothers-dons-new-corporate-structure-116100200720_1.html
+FEL,2016-05-11,demerger,Bharti Retail (renamed Future Retail),-0.8742,-0.8742,-0.05,https://www.business-standard.com/amp/article/markets/future-retail-locked-lower-circuit-trades-ex-demerger-116051100383_1.html
+FELDVR,2016-05-11,demerger,Bharti Retail (renamed Future Retail),-0.8959,0.0413,-0.0484,https://www.business-standard.com/amp/article/markets/future-retail-locked-lower-circuit-trades-ex-demerger-116051100383_1.html
+JINDALPHOT,2016-05-12,demerger,Jindal Poly Films,-0.471,-0.471,-0.05,https://www.business-standard.com/article/news-cm/board-of-jindal-photo-approves-scheme-of-arrangement-115011200766_1.html
+STLTECH,2016-06-15,demerger,Sterlite Power Transmission,-0.1557,-0.1557,0.0494,https://sterlitepower.com/news/sterlite-to-demerge-power-biz-into-a-separate-unlisted-company
+SETF10GILT,2016-08-04,market fall,,-0.2174,-0.2174,-0.2174,thinly traded fund; ratio is not a unit split
+JINDALSAW,2016-08-25,demerger,JITF Infralogistics,-0.0618,-0.0618,0.0083,https://www.business-standard.com/article/news-cm/jindal-saw-fixes-record-date-for-scheme-of-arrangement-116082200567_1.html
+TCI,2016-08-26,demerger,TCI Express,-0.4697,-0.4697,-0.0242,https://www.business-standard.com/article/markets/transport-corporation-locked-lower-circuit-for-third-day-on-demerger-116083000472_1.html
+CNOVAPETRO,2016-10-24,rights issue,,-0.3204,-0.3204,-0.3204,2016-10-24 rights: Rights  1:1 @ Premium Rs 4.50 Per Share
+DIVISLAB,2016-12-23,market fall,,-0.2226,-0.2226,-0.2226,no scheme on record; price fall not sourced one by one
+LICNETFSEN,2017-02-14,market fall,,-0.2306,-0.2306,-0.2306,thinly traded fund; ratio is not a unit split
+PTL,2017-03-27,demerger,Artemis Global Life Sciences,-0.6281,-0.6281,-0.0497,https://www.marketscreener.com/quote/stock/PTL-ENTERPRISES-LIMITED-46728953/news/Enterprises-Ltd-completed-the-spin-off-Artemis-Global-Life-Sciences-Ltd-145-AGLS-146-for-INR-35148728/
+VSSL,2017-04-07,rights issue,,-0.3231,-0.3231,-0.3231,2017-04-07 rights: Rights 2:3 @ Premium Rs 40/-
+ADANIENT,2017-04-26,market fall,,-0.2094,-0.2094,-0.2094,no scheme on record; price fall not sourced one by one
+SINTEX,2017-05-25,demerger,Sintex Plastics Technology,-0.7517,-0.7517,0.4441,https://www.business-standard.com/article/news-cm/sintex-industries-surges-ex-demerger-117052500454_1.html
+NIFTYEES,2017-06-09,market fall,,-0.2455,-0.2455,-0.2455,thinly traded fund; ratio is not a unit split
+OMKARCHEM,2017-06-12,demerger,Lasa Supergenerics,-0.5388,-0.5388,-0.0499,https://www.business-standard.com/article/pti-stories/lasa-supergenerics-lists-on-bourses-117092101047_1.html
+SMSPHARMA,2017-06-22,demerger,SMS Lifesciences India,-0.1095,-0.1095,0.0247,https://business-standard.com/amp/article/news-cm/sms-pharmaceuticals-fixes-record-date-for-scheme-of-arrangement-117061200917_1.html
+GRASIM,2017-07-19,demerger,Aditya Birla Capital,-0.1971,-0.1971,-0.0187,https://www.business-standard.com/article/markets/grasim-industries-trades-ex-date-for-spin-off-117071900238_1.html
+RELCAPITAL,2017-09-05,demerger,Reliance Home Finance,-0.0835,-0.0835,0.0908,https://business-standard.com/article/pti-stories/rcap-shareholders-to-get-1-1-stock-of-home-finance-arm-117082800835_1.html
+IFGLREFRAC,2017-09-14,amalgamation,,,,,NSE subject
+ZEEMEDIA,2017-10-05,demerger,Diligent Media Corporation,0.0,0.0,0.0493,https://bseindia.com/xml-data/corpfiling/CorpAttachment/2017/10/b1d1eb9f-ed21-4e66-8434-b455d6073b76.pdf
+IIFL,2017-10-17,demerger,5paisa Capital,-0.0076,-0.0076,-0.0076,https://bseindia.com/xml-data/corpfiling/CorpAttachment/2017/10/7bc85dec-6b9f-4d1b-9c97-2bcd86e70214.pdf
+SHIVTEX,2017-11-03,demerger,Shiva Mills,,,,https://www.business-standard.com/article/news-cm/shiva-texyarn-updates-on-scheme-of-arrangement-demerger-117112400146_1.html
+FRETAIL,2017-11-29,demerger,Praxis Home Retail,0.0129,0.0129,0.0129,https://niftyindices.com/Press_Release/ind_prs16102017.pdf
+ORIENTPPR,2018-01-11,demerger,Orient Electric,-0.6957,-0.6957,-0.05,https://ca.marketscreener.com/quote/stock/ORIENT-ELECTRIC-LIMITED-102186457/news/Orient-Paper-Industries-Ltd-completed-the-spin-off-of-Orient-Electric-Limited-34849541
+GAYAPROJ,2018-01-30,demerger,Gayatri Highways,-0.0336,-0.0336,0.0,https://indianinfrastructure.com/2017/11/07/gayatri-projects-to-create-a-separate-firm-by-spinning-off-seven-toll-road-assets/
+SUNDARMFIN,2018-02-01,demerger,Sundaram Finance Investments (Sundaram Finance Holdings),-0.0894,-0.0894,0.0154,https://www.business-standard.com/article/pti-stories/sundaram-finance-to-demerge-non-financial-service-biz-117021700627_1.html
+PCJEWELLER,2018-02-02,market fall,,-0.2479,-0.2479,-0.2479,no scheme on record; price fall not sourced one by one
+TALWALKARS,2018-03-27,demerger,Talwalkars Lifestyles,-0.2113,-0.2113,-0.05,https://business-standard.com/article/news-cm/talwalkars-better-value-fitness-fixes-record-date-for-scheme-of-arrangement-118032000276_1.html
+ADANIENT,2018-04-05,demerger,Adani Green Energy,-0.0238,-0.0238,0.1117,https://business-standard.com/article/markets/adani-enterprises-trades-ex-date-to-spin-off-its-renewable-energy-biz-118040500237_1.html
+STAR,2018-04-06,demerger,Solara Active Pharma Sciences,0.0157,0.0157,0.0495,https://nsearchives.nseindia.com/content/circulars/FAOP37373.pdf
+VIYASH,2018-04-06,demerger,Solara Active Pharma Sciences,-0.0407,-0.0407,0.0381,https://premium.capitalmind.in/2018/04/strides-and-sequent-scientific-demerger-into-solara-what-is-in-it/
+PCJEWELLER,2018-04-27,market fall,,-0.2495,-0.2495,-0.2495,no scheme on record; price fall not sourced one by one
+PCJEWELLER,2018-05-02,market fall,,-0.2343,-0.2343,-0.2343,no scheme on record; price fall not sourced one by one
+HCC,2018-05-03,market fall,,-0.2543,-0.2543,-0.2543,no scheme on record; price fall not sourced one by one
+STAR,2018-05-18,market fall,,-0.2306,-0.2306,-0.2306,no scheme on record; price fall not sourced one by one
+NILAINFRA,2018-06-14,demerger,Nila Spaces,-0.1486,-0.1486,0.05,https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/8/baf6e64f-5982-4053-8ceb-91d9f1d668cb.pdf
+PCJEWELLER,2018-07-16,market fall,,-0.256,-0.256,-0.256,no scheme on record; price fall not sourced one by one
+MONNETISPA,2018-08-29,capital reduction,,,,,NSE subject
+ADANIENT,2018-09-06,demerger,Adani Gas,-0.224,-0.224,0.0913,https://www.business-standard.com/amp/article/markets/adani-enterprises-trade-ex-date-for-spin-off-rebounds-15-from-day-s-low-118090600280_1.html
+DHFL,2018-09-21,market fall,,-0.4258,-0.4258,-0.4258,no scheme on record; price fall not sourced one by one
+INFIBEAM,2018-09-21,market fall,,-0.2244,-0.2244,-0.2244,no scheme on record; price fall not sourced one by one
+YESBANK,2018-09-21,market fall,,-0.2904,-0.2904,-0.2904,no scheme on record; price fall not sourced one by one
+DHFL,2018-09-25,market fall,,-0.2398,-0.2398,-0.2398,no scheme on record; price fall not sourced one by one
+INFIBEAM,2018-09-28,market fall,,-0.7083,-0.7083,-0.7083,no scheme on record; price fall not sourced one by one
+HINDPETRO,2018-10-05,market fall,,-0.2397,-0.2397,-0.2397,no scheme on record; price fall not sourced one by one
+INFIBEAM,2018-10-22,market fall,,-0.2618,-0.2618,-0.2618,no scheme on record; price fall not sourced one by one
+EQUITAS,2018-10-26,market fall,,-0.2277,-0.2277,-0.2277,no scheme on record; price fall not sourced one by one
+CESC,2018-10-30,demerger,Spencer's Retail; CESC Ventures,-0.174,-0.174,0.0604,https://www.business-standard.com/article/markets/cesc-trades-ex-date-for-demerger-stock-gain-5-118103000507_1.html
+ICICINXT50,2018-11-15,split,"",-0.8903,-0.8903,0.097,https://nsearchives.nseindia.com/content/circulars/CMPT39366.pdf
+BSOFT,2019-01-24,demerger,KPIT Engineering (KPIT Technologies),-0.4048,-0.4048,-0.0448,https://www.business-standard.com/article/markets/kpit-technologies-turns-volatile-after-going-ex-date-for-demerger-119012400408_1.html
+DISHTV,2019-01-25,market fall,,-0.3323,-0.3323,-0.3323,no scheme on record; price fall not sourced one by one
+ZEEL,2019-01-25,market fall,,-0.2661,-0.2661,-0.2661,no scheme on record; price fall not sourced one by one
+RCOM,2019-02-04,market fall,,-0.3491,-0.3491,-0.3491,no scheme on record; price fall not sourced one by one
+RPOWER,2019-02-04,market fall,,-0.3485,-0.3485,-0.3485,no scheme on record; price fall not sourced one by one
+RCOM,2019-02-05,market fall,,-0.2649,-0.2649,-0.2649,no scheme on record; price fall not sourced one by one
+RPOWER,2019-02-05,market fall,,-0.3023,-0.3023,-0.3023,no scheme on record; price fall not sourced one by one
+RELINFRA,2019-02-06,market fall,,-0.321,-0.321,-0.321,no scheme on record; price fall not sourced one by one
+RELINFRA,2019-02-07,market fall,,-0.2829,-0.2829,-0.2829,no scheme on record; price fall not sourced one by one
+RPOWER,2019-02-07,market fall,,-0.2157,-0.2157,-0.2157,no scheme on record; price fall not sourced one by one
+CGPOWER,2019-02-13,market fall,,-0.2982,-0.2982,-0.2982,no scheme on record; price fall not sourced one by one
+IDEA,2019-03-29,rights issue,,-0.3707,-0.3707,-0.3707,2019-03-29 rights: Rights 87:38 @ Premium Of Rs 2.50 Per Share
+JETAIRWAYS,2019-04-18,market fall,,-0.3146,-0.3146,-0.3146,no scheme on record; price fall not sourced one by one
+YESBANK,2019-04-30,market fall,,-0.2917,-0.2917,-0.2917,no scheme on record; price fall not sourced one by one
+5PAISA,2019-05-28,rights issue,,-0.331,-0.331,-0.331,2019-05-28 rights: Rights 1:1 @ Premium Rs 70 Per Share
+IIFL,2019-05-30,demerger,IIFL Securities; IIFL Wealth,-0.5221,-0.5221,-0.0498,https://www.business-standard.com/amp/article/markets/iifl-holdings-locked-5-lower-circuit-as-stock-turn-ex-spin-off-119053000494_1.html
+PENPEBS,2019-06-07,amalgamation,,,,,NSE subject
+JETAIRWAYS,2019-06-18,market fall,,-0.4079,-0.4079,-0.4079,no scheme on record; price fall not sourced one by one
+JISLJALEQS,2019-06-18,market fall,,-0.2104,-0.2104,-0.2104,no scheme on record; price fall not sourced one by one
+JISLJALEQS,2019-06-19,market fall,,-0.281,-0.281,-0.281,no scheme on record; price fall not sourced one by one
+TTML,2019-07-11,demerger,Bharti Airtel (consumer mobile business),-0.0123,-0.0123,-0.0123,https://business-standard.com/article/companies/bharti-airtel-completes-merger-of-tata-tele-s-consumer-mobile-businesses-119070101217_1.html
+DHFL,2019-07-15,market fall,,-0.292,-0.292,-0.292,no scheme on record; price fall not sourced one by one
+IDEA,2019-07-29,market fall,,-0.2703,-0.2703,-0.2703,no scheme on record; price fall not sourced one by one
+IBULHSGFIN,2019-09-30,market fall,,-0.344,-0.344,-0.344,no scheme on record; price fall not sourced one by one
+YESBANK,2019-10-01,market fall,,-0.2271,-0.2271,-0.2271,no scheme on record; price fall not sourced one by one
+IDEA,2019-10-24,market fall,,-0.2301,-0.2301,-0.2301,no scheme on record; price fall not sourced one by one
+HNGSNGBEES,2019-12-19,split,"",-0.8863,-0.8863,0.1373,https://nsearchives.nseindia.com/content/circulars/CMPT42889.pdf
+IDEA,2020-01-17,market fall,,-0.25,-0.25,-0.25,no scheme on record; price fall not sourced one by one
+YESBANK,2020-03-06,market fall,,-0.5611,-0.5611,-0.5611,no scheme on record; price fall not sourced one by one
+ADANIPOWER,2020-03-12,market fall,,-0.2646,-0.2646,-0.2646,no scheme on record; price fall not sourced one by one
+GLENMARK,2020-03-12,market fall,,-0.2306,-0.2306,-0.2306,no scheme on record; price fall not sourced one by one
+MOTHERSUMI,2020-03-12,market fall,,-0.2435,-0.2306,-0.2306,no scheme on record; price fall not sourced one by one
+RBLBANK,2020-03-16,market fall,,-0.2118,-0.2118,-0.2118,no scheme on record; price fall not sourced one by one
+INDUSINDBK,2020-03-18,market fall,,-0.2373,-0.2373,-0.2373,no scheme on record; price fall not sourced one by one
+INFRATEL,2020-03-18,market fall,,-0.2289,-0.2289,-0.2289,no scheme on record; price fall not sourced one by one
+ASHOKLEY,2020-03-19,market fall,,-0.2521,-0.2463,-0.2463,no scheme on record; price fall not sourced one by one
+IBULHSGFIN,2020-03-19,market fall,,-0.3374,-0.3374,-0.3374,no scheme on record; price fall not sourced one by one
+AXISBANK,2020-03-23,market fall,,-0.2791,-0.2791,-0.2791,no scheme on record; price fall not sourced one by one
+BAJAJFINSV,2020-03-23,market fall,,-0.2586,-0.2586,-0.2586,no scheme on record; price fall not sourced one by one
+BAJFINANCE,2020-03-23,market fall,,-0.2323,-0.2323,-0.2323,no scheme on record; price fall not sourced one by one
+BANDHANBNK,2020-03-23,market fall,,-0.2502,-0.2502,-0.2502,no scheme on record; price fall not sourced one by one
+CANBK,2020-03-23,market fall,,-0.2094,-0.2094,-0.2094,no scheme on record; price fall not sourced one by one
+CHOLAFIN,2020-03-23,market fall,,-0.296,-0.296,-0.296,no scheme on record; price fall not sourced one by one
+EQUITAS,2020-03-23,market fall,,-0.2597,-0.2597,-0.2597,no scheme on record; price fall not sourced one by one
+FEDERALBNK,2020-03-23,market fall,,-0.242,-0.242,-0.242,no scheme on record; price fall not sourced one by one
+ICICIPRULI,2020-03-23,market fall,,-0.215,-0.215,-0.215,no scheme on record; price fall not sourced one by one
+INDUSINDBK,2020-03-23,market fall,,-0.2359,-0.2359,-0.2359,no scheme on record; price fall not sourced one by one
+M&MFIN,2020-03-23,market fall,,-0.2864,-0.2864,-0.2864,no scheme on record; price fall not sourced one by one
+MFSL,2020-03-23,market fall,,-0.2923,-0.2923,-0.2923,no scheme on record; price fall not sourced one by one
+NIITTECH,2020-03-23,market fall,,-0.244,-0.244,-0.244,no scheme on record; price fall not sourced one by one
+SRTRANSFIN,2020-03-23,market fall,,-0.2218,-0.2218,-0.2218,no scheme on record; price fall not sourced one by one
+M&MFIN,2020-07-22,rights issue,,-0.3249,-0.3249,-0.3249,2020-07-22 rights: Rights 1:1 @ Premium Rs 48/-
+AXISGOLD,2020-07-23,split,"",-0.988,-0.988,0.1987,https://nsearchives.nseindia.com/content/circulars/CML45074.pdf
+AXISNIFTY,2020-07-23,split,"",-0.88,-0.88,0.2002,https://nsearchives.nseindia.com/content/circulars/CML45074.pdf
+UTISXN50,2021-02-17,split,"",-0.88,-0.88,0.2,https://nsearchives.nseindia.com/content/circulars/CML47279.pdf
+DTIL,2021-08-05,missed bonus,,-0.3348,-0.3348,-0.3348,"1:2 bonus, absent from the NSE feed: https://www.business-standard.com/article/news-cm/board-of-dhunseri-tea-industries-approves-bonus-issue-in-ratio-of-1-2-121062901438_1.html"
+PRAXIS,2021-09-07,rights issue,,-0.4335,-0.4335,-0.4335,2021-09-07 rights: Rights 11:8 @ Premium Rs 6.35/-
+BASML,2021-09-08,rights issue,,-0.3242,-0.3242,-0.3242,2021-09-08 rights: Rights 21:20@ Premium Rs 25/-
+PATINTLOG,2021-10-28,rights issue,,-0.4083,-0.4083,-0.4083,2021-10-28 rights: Rights 613:399
+RBLBANK,2022-06-13,market fall,,-0.2267,-0.2267,-0.2267,no scheme on record; price fall not sourced one by one
+MAXIND,2022-07-26,capital reduction,,-0.0465,-0.0465,-0.0465,NSE subject
+AKG,2022-12-16,rights issue,,-0.5352,-0.5352,-0.5352,2022-12-16 rights: Rights 2:1 @ Premium Rs 2/-
+RSWM,2022-12-16,rights issue,,-0.393,-0.393,-0.393,2022-12-16 rights: Rights 1:1 @ Premium Rs 90/-
+HERITGFOOD,2023-01-20,rights issue,,-0.4684,-0.4684,-0.4684,2023-01-20 rights: Rights 1:1 @ Premium Rs 0/-
+ADANIENT,2023-02-01,market fall,,-0.282,-0.282,-0.282,no scheme on record; price fall not sourced one by one
+ADANIENT,2023-02-02,market fall,,-0.267,-0.267,-0.267,no scheme on record; price fall not sourced one by one
+ROML,2023-02-09,rights issue,,-0.2293,-0.2293,-0.2293,2023-02-09 rights: Rights 1:1 @ Premium Rs 20/-
+PRAXIS,2023-05-30,rights issue,,-0.2817,-0.2817,-0.2817,2023-05-30 rights: Rights 13:20 @ Premium Rs 5/-
+UDAICEMENT,2023-06-14,rights issue,,-0.2307,-0.2307,-0.2307,2023-06-14 rights: Rights 4:5 @ Premium Rs 14/-
+DELTACORP,2023-07-12,market fall,,-0.2319,-0.2319,-0.2319,no scheme on record; price fall not sourced one by one
+POLYCAB,2024-01-11,market fall,,-0.2104,-0.2104,-0.2104,no scheme on record; price fall not sourced one by one
+ADROITINFO,2024-01-19,rights issue,,-0.2988,-0.2988,-0.2988,2024-01-19 rights: Rights 3:2 @ Premium Rs 5/-
+ZEEL,2024-01-23,market fall,,-0.3261,-0.3261,-0.3261,no scheme on record; price fall not sourced one by one
+NAGREEKEXP,2024-01-30,rights issue,,-0.461,-0.461,-0.461,2024-01-30 rights: Rights 3:2 @ Premium Rs 15/-
+BALKRISHNA,2024-03-15,rights issue,,-0.2737,-0.2737,-0.2737,2024-03-15 rights: Rights 2:1 @ Premium Rs 11/-
+TIL,2024-03-26,rights issue,,-0.7182,-0.7182,-0.7182,2024-03-22 rights: Rights 28:10 @ Premium Rs 0/-
+KEEPLEARN,2024-05-15,rights issue,,-0.3388,-0.3388,-0.3388,2024-05-14 rights: Rights 7:9 @ Premium Rs 0/-
+ADANIPORTS,2024-06-04,market fall,,-0.2115,-0.2115,-0.2115,no scheme on record; price fall not sourced one by one
+BHEL,2024-06-04,market fall,,-0.2084,-0.2084,-0.2084,no scheme on record; price fall not sourced one by one
+PFC,2024-06-04,market fall,,-0.2308,-0.2308,-0.2308,no scheme on record; price fall not sourced one by one
+RECLTD,2024-06-04,market fall,,-0.2519,-0.2519,-0.2519,no scheme on record; price fall not sourced one by one
+MELSTAR,2024-08-16,capital reduction,,0.0,0.0,0.0,NSE subject
+ADANIENT,2024-11-21,market fall,,-0.2261,-0.2261,-0.2261,no scheme on record; price fall not sourced one by one
+EASTSILK,2024-11-22,capital reduction,,,,,NSE subject
+DHANBANK,2024-12-27,rights issue,,-0.2726,-0.2726,-0.2726,2024-12-27 rights: Rights 14:25 @ Premium Rs 11/-
+CALSOFT,2025-01-15,rights issue,,-0.3931,-0.3931,-0.3931,2025-01-15 rights: Rights 3:1 @ Premium Rs 0/-
+CYIENT,2025-01-24,market fall,,-0.2338,-0.2338,-0.2338,no scheme on record; price fall not sourced one by one
+KEI,2025-02-27,market fall,,-0.2103,-0.2103,-0.2103,no scheme on record; price fall not sourced one by one
+INDUSINDBK,2025-03-11,market fall,,-0.2716,-0.2716,-0.2716,no scheme on record; price fall not sourced one by one
+IEX,2025-07-24,market fall,,-0.2958,-0.2958,-0.2958,no scheme on record; price fall not sourced one by one
+CAPTRUST,2025-10-10,rights issue,,-0.3111,-0.3111,-0.3111,2025-10-10 rights: Rights 1:1 @ Premium Rs 4/-
+HCC,2025-12-05,rights issue,,-0.2328,-0.2328,-0.2328,2025-12-05 rights: Rights 277:630 @ Premium Rs 11.50/-
+SADHNANIQ,2026-02-18,rights issue,,-0.7041,-0.7041,-0.7041,2026-02-18 rights: Rights 8:1 @ Premium Rs 0/-
+MAHAPEXLTD,2026-03-20,rights issue,,-0.5552,-0.5552,-0.5552,2026-03-20 rights: Rights 1:1 @ Premium Rs 0/-
+GENESYS,2026-08-06,rights issue,,-0.3033,-0.3033,-0.3033,2026-08-06 rights: Rights 3:5 @ Premium Rs 45/-
+POLICYBZR,2026-09-24,market fall,,-0.36,-0.36,-0.36,no scheme on record; price fall not sourced one by one
+APLAPOLLO,2026-11-23,market fall,,-0.2129,-0.2129,-0.2129,no scheme on record; price fall not sourced one by one

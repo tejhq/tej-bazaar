@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--IFBanking V2.1 (26-06-2026)--><xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:in-capmkt="http://www.sebi.gov.in/xbrl/2026-01-31/in-capmkt" xmlns:in-capmkt-ent="http://www.sebi.gov.in/xbrl/IntegratedFinance_Banking/2026-01-31/in-capmkt/in-capmkt-ent" xmlns:in-capmkt-roles="http://www.sebi.gov.in/xbrl/IntegratedFinance_Banking/2026-01-31/in-capmkt-roles" xmlns:in-capmkt-types="http://www.sebi.gov.in/xbrl/2026-01-31/in-capmkt-types" xmlns:iso4217="http://www.xbrl.org/2003/iso4217" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:negated="http://www.xbrl.org/2009/role/negated" xmlns:net="http://www.xbrl.org/2009/role/net" xmlns:nonnum="http://www.xbrl.org/dtr/type/non-numeric" xmlns:num="http://www.xbrl.org/dtr/type/numeric" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xbrldt="http://xbrl.org/2005/xbrldt" xmlns:xl="http://www.xbrl.org/2003/XLink" xmlns:xlink="http://www.w3.org/1999/xlink"><xbrli:context id="OneD"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">500180</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="FourD"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">500180</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-04-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:unit id="INR"><xbrli:measure>iso4217:INR</xbrli:measure></xbrli:unit>
+<xbrli:unit id="pure"><xbrli:measure>xbrli:pure</xbrli:measure></xbrli:unit>
+<xbrli:unit id="INRPerShare"><xbrli:divide><xbrli:unitNumerator><xbrli:measure>iso4217:INR</xbrli:measure></xbrli:unitNumerator><xbrli:unitDenominator><xbrli:measure>xbrli:shares</xbrli:measure></xbrli:unitDenominator></xbrli:divide></xbrli:unit>
+<in-capmkt:Symbol contextRef="OneD">HDFCBANK</in-capmkt:Symbol>
+<in-capmkt:ISIN contextRef="OneD">INE040A01034</in-capmkt:ISIN>
+<in-capmkt:DateOfStartOfFinancialYear contextRef="OneD">2026-04-01</in-capmkt:DateOfStartOfFinancialYear>
+<in-capmkt:DateOfBoardMeetingWhenFinancialResultsWereApproved contextRef="OneD">2026-10-17</in-capmkt:DateOfBoardMeetingWhenFinancialResultsWereApproved>
+<in-capmkt:DescriptionOfPresentationCurrency contextRef="OneD">INR</in-capmkt:DescriptionOfPresentationCurrency>
+<in-capmkt:LevelOfRounding contextRef="OneD">Crores</in-capmkt:LevelOfRounding>
+<in-capmkt:TypeOfReportingPeriod contextRef="OneD">Quarterly</in-capmkt:TypeOfReportingPeriod>
+<in-capmkt:DateOfStartOfReportingPeriod contextRef="OneD">2026-07-01</in-capmkt:DateOfStartOfReportingPeriod>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="OneD">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:WhetherResultsAreAuditedOrUnaudited contextRef="OneD">Unaudited</in-capmkt:WhetherResultsAreAuditedOrUnaudited>
+<in-capmkt:NatureOfReportStandaloneConsolidated contextRef="OneD">Standalone</in-capmkt:NatureOfReportStandaloneConsolidated>
+<in-capmkt:InterestEarned contextRef="OneD" decimals="-6" unitRef="INR">834266000000</in-capmkt:InterestEarned>
+<in-capmkt:OtherIncome contextRef="OneD" decimals="-5" unitRef="INR">138310200000</in-capmkt:OtherIncome>
+<in-capmkt:Income contextRef="OneD" decimals="-5" unitRef="INR">972576200000</in-capmkt:Income>
+<in-capmkt:InterestExpended contextRef="OneD" decimals="-5" unitRef="INR">488074200000</in-capmkt:InterestExpended>
+<in-capmkt:ExpenditureExcludingProvisionsAndContingencies contextRef="OneD" decimals="-6" unitRef="INR">677742000000</in-capmkt:ExpenditureExcludingProvisionsAndContingencies>
+<in-capmkt:OperatingProfitBeforeProvisionAndContingencies contextRef="OneD" decimals="-5" unitRef="INR">294834200000</in-capmkt:OperatingProfitBeforeProvisionAndContingencies>
+<in-capmkt:ProvisionsOtherThanTaxAndContingencies contextRef="OneD" decimals="-5" unitRef="INR">35736200000</in-capmkt:ProvisionsOtherThanTaxAndContingencies>
+<in-capmkt:ExceptionalItems contextRef="OneD" decimals="-7" unitRef="INR">0</in-capmkt:ExceptionalItems>
+<in-capmkt:ProfitLossFromOrdinaryActivitiesBeforeTax contextRef="OneD" decimals="-6" unitRef="INR">259098000000</in-capmkt:ProfitLossFromOrdinaryActivitiesBeforeTax>
+<in-capmkt:TaxExpense contextRef="OneD" decimals="-5" unitRef="INR">63998400000</in-capmkt:TaxExpense>
+<in-capmkt:ProfitLossForThePeriod contextRef="OneD" decimals="-5" unitRef="INR">195099600000</in-capmkt:ProfitLossForThePeriod>
+<in-capmkt:ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates contextRef="OneD" decimals="-5" unitRef="INR">195099600000</in-capmkt:ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates>
+<in-capmkt:PaidUpValueOfEquityShareCapital contextRef="OneD" decimals="-5" unitRef="INR">15418600000</in-capmkt:PaidUpValueOfEquityShareCapital>
+<in-capmkt:FaceValueOfEquityShareCapital contextRef="OneD" decimals="INF" unitRef="INRPerShare">1</in-capmkt:FaceValueOfEquityShareCapital>
+<in-capmkt:CET1Ratio contextRef="OneD" decimals="INF" unitRef="pure">0.1887</in-capmkt:CET1Ratio>
+<in-capmkt:AdditionalTier1Ratio contextRef="OneD" decimals="INF" unitRef="pure">0</in-capmkt:AdditionalTier1Ratio>
+<in-capmkt:BasicEarningsPerShareBeforeExtraordinaryItems contextRef="OneD" decimals="INF" unitRef="INRPerShare">12.66</in-capmkt:BasicEarningsPerShareBeforeExtraordinaryItems>
+<in-capmkt:DilutedEarningsPerShareBeforeExtraordinaryItems contextRef="OneD" decimals="INF" unitRef="INRPerShare">12.63</in-capmkt:DilutedEarningsPerShareBeforeExtraordinaryItems>
+<in-capmkt:BasicEarningsPerShareAfterExtraordinaryItems contextRef="OneD" decimals="INF" unitRef="INRPerShare">12.66</in-capmkt:BasicEarningsPerShareAfterExtraordinaryItems>
+<in-capmkt:DilutedEarningsPerShareAfterExtraordinaryItems contextRef="OneD" decimals="INF" unitRef="INRPerShare">12.63</in-capmkt:DilutedEarningsPerShareAfterExtraordinaryItems>
+<in-capmkt:GrossNonPerformingAssets contextRef="OneD" decimals="-6" unitRef="INR">358097000000</in-capmkt:GrossNonPerformingAssets>
+<in-capmkt:NonPerformingAssets contextRef="OneD" decimals="-5" unitRef="INR">118508600000</in-capmkt:NonPerformingAssets>
+<in-capmkt:PercentageOfGrossNpa contextRef="OneD" decimals="INF" unitRef="pure">0.0111</in-capmkt:PercentageOfGrossNpa>
+<in-capmkt:PercentageOfNpa contextRef="OneD" decimals="INF" unitRef="pure">0.0037</in-capmkt:PercentageOfNpa>
+<in-capmkt:ReturnOnAssets contextRef="OneD" decimals="INF" unitRef="pure">0.0045</in-capmkt:ReturnOnAssets>
+<in-capmkt:DateOfStartOfReportingPeriod contextRef="FourD">2026-04-01</in-capmkt:DateOfStartOfReportingPeriod>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="FourD">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:WhetherResultsAreAuditedOrUnaudited contextRef="FourD">Unaudited</in-capmkt:WhetherResultsAreAuditedOrUnaudited>
+<in-capmkt:NatureOfReportStandaloneConsolidated contextRef="FourD">Standalone</in-capmkt:NatureOfReportStandaloneConsolidated>
+<in-capmkt:InterestEarned contextRef="FourD" decimals="-5" unitRef="INR">1627893800000</in-capmkt:InterestEarned>
+<in-capmkt:OtherIncome contextRef="FourD" decimals="-5" unitRef="INR">266526200000</in-capmkt:OtherIncome>
+<in-capmkt:Income contextRef="FourD" decimals="-7" unitRef="INR">1894420000000</in-capmkt:Income>
+<in-capmkt:InterestExpended contextRef="FourD" decimals="-5" unitRef="INR">946362500000</in-capmkt:InterestExpended>
+<in-capmkt:ExpenditureExcludingProvisionsAndContingencies contextRef="FourD" decimals="-5" unitRef="INR">1317905200000</in-capmkt:ExpenditureExcludingProvisionsAndContingencies>
+<in-capmkt:OperatingProfitBeforeProvisionAndContingencies contextRef="FourD" decimals="-5" unitRef="INR">576514800000</in-capmkt:OperatingProfitBeforeProvisionAndContingencies>
+<in-capmkt:ProvisionsOtherThanTaxAndContingencies contextRef="FourD" decimals="-5" unitRef="INR">66333800000</in-capmkt:ProvisionsOtherThanTaxAndContingencies>
+<in-capmkt:ExceptionalItems contextRef="FourD" decimals="-7" unitRef="INR">0</in-capmkt:ExceptionalItems>
+<in-capmkt:ProfitLossFromOrdinaryActivitiesBeforeTax contextRef="FourD" decimals="-6" unitRef="INR">510181000000</in-capmkt:ProfitLossFromOrdinaryActivitiesBeforeTax>
+<in-capmkt:TaxExpense contextRef="FourD" decimals="-5" unitRef="INR">124484200000</in-capmkt:TaxExpense>
+<in-capmkt:ProfitLossForThePeriod contextRef="FourD" decimals="-5" unitRef="INR">385696800000</in-capmkt:ProfitLossForThePeriod>
+<in-capmkt:ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates contextRef="FourD" decimals="-5" unitRef="INR">385696800000</in-capmkt:ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates>
+<in-capmkt:PaidUpValueOfEquityShareCapital contextRef="FourD" decimals="-5" unitRef="INR">15418600000</in-capmkt:PaidUpValueOfEquityShareCapital>
+<in-capmkt:FaceValueOfEquityShareCapital contextRef="FourD" decimals="INF" unitRef="INRPerShare">1</in-capmkt:FaceValueOfEquityShareCapital>
+<in-capmkt:CET1Ratio contextRef="FourD" decimals="INF" unitRef="pure">0.1887</in-capmkt:CET1Ratio>
+<in-capmkt:AdditionalTier1Ratio contextRef="FourD" decimals="INF" unitRef="pure">0</in-capmkt:AdditionalTier1Ratio>
+<in-capmkt:BasicEarningsPerShareBeforeExtraordinaryItems contextRef="FourD" decimals="INF" unitRef="INRPerShare">25.04</in-capmkt:BasicEarningsPerShareBeforeExtraordinaryItems>
+<in-capmkt:DilutedEarningsPerShareBeforeExtraordinaryItems contextRef="FourD" decimals="INF" unitRef="INRPerShare">24.98</in-capmkt:DilutedEarningsPerShareBeforeExtraordinaryItems>
+<in-capmkt:BasicEarningsPerShareAfterExtraordinaryItems contextRef="FourD" decimals="INF" unitRef="INRPerShare">25.04</in-capmkt:BasicEarningsPerShareAfterExtraordinaryItems>
+<in-capmkt:DilutedEarningsPerShareAfterExtraordinaryItems contextRef="FourD" decimals="INF" unitRef="INRPerShare">24.98</in-capmkt:DilutedEarningsPerShareAfterExtraordinaryItems>
+<in-capmkt:GrossNonPerformingAssets contextRef="FourD" decimals="-6" unitRef="INR">358097000000</in-capmkt:GrossNonPerformingAssets>
+<in-capmkt:NonPerformingAssets contextRef="FourD" decimals="-5" unitRef="INR">118508600000</in-capmkt:NonPerformingAssets>
+<in-capmkt:PercentageOfGrossNpa contextRef="FourD" decimals="INF" unitRef="pure">0.0111</in-capmkt:PercentageOfGrossNpa>
+<in-capmkt:PercentageOfNpa contextRef="FourD" decimals="INF" unitRef="pure">0.0037</in-capmkt:PercentageOfNpa>
+<in-capmkt:ReturnOnAssets contextRef="FourD" decimals="INF" unitRef="pure">0.0091</in-capmkt:ReturnOnAssets>
+</xbrli:xbrl>

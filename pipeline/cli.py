@@ -18,6 +18,11 @@ Commands:
     tej-bazaar indices-build [--since D] [--data-dir PATH] [--raw-dir PATH]
     tej-bazaar shareholding fetch (--symbols A,B | --universe | --days N) [--data-dir PATH]
     tej-bazaar shareholding build [--data-dir PATH]
+    tej-bazaar results fetch (--symbols A,B | --universe | --days N) [--data-dir PATH]
+    tej-bazaar results download [--data-dir PATH]
+    tej-bazaar results fetch-legacy [--from D] [--to D] [--data-dir PATH]
+    tej-bazaar results download-legacy [--sleep S] [--year Y] [--data-dir PATH]
+    tej-bazaar results build [--data-dir PATH]
     tej-bazaar version
 """
 
@@ -66,6 +71,7 @@ from pipeline.fetch import (
 )
 from pipeline.fo import FO_KEY, fetch_nse_fo, fo_csv_name, parse_fo
 from pipeline.fo_stats import compute_fo_stats
+from pipeline.results.commands import register as register_results
 from pipeline.shareholding.commands import register as register_shareholding
 
 FO_STATS_COLS = [
@@ -2548,6 +2554,7 @@ def _year_from_actions_filename(p: Path) -> int | None:
 
 register_indices(app)
 register_shareholding(app)
+register_results(app)
 
 
 def main() -> None:

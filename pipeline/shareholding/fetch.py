@@ -55,6 +55,7 @@ class ShpClient:
     block_backoff: float = 60.0
     timeout: float = 45.0
     log_path: Path | None = None
+    headers: dict[str, str] = field(default_factory=lambda: dict(HEADERS))
     session: requests.Session = field(default_factory=requests.Session)
     sleep: Callable[[float], None] = time.sleep
     clock: Callable[[], float] = time.monotonic
@@ -82,7 +83,7 @@ class ShpClient:
         self._wait()
         self.requests += 1
         try:
-            r = self.session.get(HOME, headers=HEADERS, timeout=self.timeout)
+            r = self.session.get(HOME, headers=self.headers, timeout=self.timeout)
         except requests.RequestException as e:
             self._log(f"ERR:{type(e).__name__}", 0, HOME)
             return None
@@ -98,7 +99,7 @@ class ShpClient:
             self._wait()
             self.requests += 1
             try:
-                r = self.session.get(url, headers=HEADERS, timeout=self.timeout)
+                r = self.session.get(url, headers=self.headers, timeout=self.timeout)
             except requests.RequestException as e:
                 last, status = type(e).__name__, 0
                 self._log(f"ERR:{last}", 0, url)

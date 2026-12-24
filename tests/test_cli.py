@@ -1066,18 +1066,18 @@ def test_check_sessions_grace_runs_past_the_holiday_list(tmp_path: Path):
 
 
 def test_check_sessions_warns_only_for_a_year_without_a_list(tmp_path: Path):
-    # A missing day in 2027 may be a holiday nobody has listed yet.
-    args = ["check-sessions", "--from", "2027-01-04", "--to", "2027-01-04", "--prices-dir", str(tmp_path)]
-    result = runner.invoke(app, [*args, "--now", "2027-01-20T20:00"])
+    # A missing day in 2028 may be a holiday nobody has listed yet.
+    args = ["check-sessions", "--from", "2028-01-04", "--to", "2028-01-04", "--prices-dir", str(tmp_path)]
+    result = runner.invoke(app, [*args, "--now", "2028-01-20T20:00"])
     assert result.exit_code == 0, result.stdout
-    assert "2027-01-04 missing" in result.stdout
+    assert "2028-01-04 missing" in result.stdout
     assert "no holiday list" in result.stdout
 
 
 def test_check_sessions_reminds_in_december_to_add_the_next_year(tmp_path: Path):
-    args = ["check-sessions", "--from", "2026-11-28", "--to", "2026-11-29", "--prices-dir", str(tmp_path)]
-    assert "Add the next year" not in runner.invoke(app, [*args, "--now", "2026-11-30T20:00"]).stdout
-    assert "Add the next year" in runner.invoke(app, [*args, "--now", "2026-12-01T20:00"]).stdout
+    args = ["check-sessions", "--from", "2027-11-27", "--to", "2027-11-28", "--prices-dir", str(tmp_path)]
+    assert "Add the next year" not in runner.invoke(app, [*args, "--now", "2027-11-30T20:00"]).stdout
+    assert "Add the next year" in runner.invoke(app, [*args, "--now", "2027-12-01T20:00"]).stdout
 
 
 def test_check_sessions_counts_days_inside_a_year_rollup(tmp_path: Path):

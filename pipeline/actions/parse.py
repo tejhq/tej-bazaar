@@ -15,6 +15,7 @@ from dataclasses import replace
 from datetime import date, datetime
 from typing import Any
 
+from pipeline.actions.curated import curated_types
 from pipeline.actions.schema import ActionType, CorporateAction
 
 # NSE non-equity series we skip outright (govt bonds, treasury, sovereign gold).
@@ -319,7 +320,7 @@ def _with_dividend(action: CorporateAction) -> list[CorporateAction]:
 
 def parse_nse_record(rec: dict[str, Any]) -> list[CorporateAction]:
     """Parse one NSE corporate-action JSON record. Empty for non-equity; two rows when a bonus,
-    split or rights line also declares a dividend."""
+    split or rights line also declares a dividend, or `curated.csv` adds a demerger to one."""
     series = (rec.get("series") or "").strip().upper()
     if series in _NSE_NON_EQUITY_SERIES:
         return []
@@ -347,7 +348,11 @@ def parse_nse_record(rec: dict[str, Any]) -> list[CorporateAction]:
         face_value_to=fv_to,
         raw_subject=subject,
     )
-    return _with_dividend(action)
+    return [
+        a if kind == a.type else replace(a, type=kind, cash_amount=None)
+        for a in _with_dividend(action)
+        for kind in curated_types("NSE", a.symbol, ex, a.type)
+    ]
 
 
 def parse_bse_record(

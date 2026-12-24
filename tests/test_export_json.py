@@ -4,7 +4,15 @@ from pathlib import Path
 
 import polars as pl
 
-from pipeline.export_json import export_api_json, export_ohlcv, export_snapshots, export_actions, read_bhavcopy
+from pipeline.export_json import (
+    export_actions,
+    export_api_json,
+    export_ohlcv,
+    export_snapshots,
+    read_bhavcopy,
+)
+from pipeline.instrument import rename_segments
+from pipeline.symbol_history import build_symbol_history
 
 
 def _prices() -> pl.DataFrame:
@@ -101,3 +109,32 @@ def test_export_only_actions_skips_prices(tmp_path: Path):
         out_dir=tmp_path / "api", exchanges=["NSE"], snapshot_years=None, only=["actions"],
     )
     assert (res.ohlcv_files, res.snapshot_files, res.action_files) == (0, 0, 1)
+
+
+def _renamed_prices() -> pl.DataFrame:
+    base = _prices().filter(pl.col("symbol") == _prices()["symbol"][0]).head(1)
+    rows = [("OLD", "I1", date(2024, 1, 1)), ("OLD", "I1", date(2024, 1, 2)), ("NEW", "I1", date(2024, 1, 3)),
+            ("NEW", "I2", date(2024, 1, 4)), ("SAME", "I9", date(2024, 1, 1))]
+    return pl.concat([
+        base.with_columns(symbol=pl.lit(s), isin=pl.lit(i), date=pl.lit(d)) for s, i, d in rows
+    ])
+
+
+def test_renamed_symbols_share_one_series(tmp_path: Path):
+    export_ohlcv(_renamed_prices(), "nse", tmp_path)
+    root = tmp_path / "api/v1/ohlcv/nse"
+    old, new, same = (json.loads((root / f"{s}.json").read_text()) for s in ("OLD", "NEW", "SAME"))
+    assert old == new
+    assert [r["date"] for r in new["data"]] == ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04"]
+    assert new["meta"] == {"symbol": "NEW", "symbol_history": [
+        {"symbol": "OLD", "from": "2024-01-01", "to": "2024-01-02"}, {"symbol": "NEW", "from": "2024-01-03"}]}
+    assert "meta" not in same
+
+
+def test_actions_of_a_renamed_symbol(tmp_path: Path):
+    a = _actions()
+    acts = a.head(1).with_columns(symbol=pl.lit("NEW"))
+    segs = rename_segments(build_symbol_history(_renamed_prices(), "nse"))
+    export_actions(acts, tmp_path, segs)
+    root = tmp_path / "api/v1/actions"
+    assert json.loads((root / "OLD.json").read_text()) == json.loads((root / "NEW.json").read_text())

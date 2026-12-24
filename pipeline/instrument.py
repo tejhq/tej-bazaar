@@ -22,6 +22,9 @@ partition key only.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import date, timedelta
+
 import polars as pl
 
 from pipeline.symbol_history import build_symbol_history
@@ -38,7 +41,11 @@ def chain_map(prices: pl.DataFrame, *, max_gap_days: int = MAX_GAP_DAYS) -> pl.D
     or chains that cross a year boundary will not link. ISINs that never
     changed map to themselves.
     """
-    history = build_symbol_history(prices, "X")
+    return chain_from_history(build_symbol_history(prices, "X"), max_gap_days=max_gap_days)
+
+
+def chain_from_history(history: pl.DataFrame, *, max_gap_days: int = MAX_GAP_DAYS) -> pl.DataFrame:
+    """:func:`chain_map` from symbol history intervals."""
     if history.is_empty():
         return pl.DataFrame(schema=CHAIN_SCHEMA)
 
@@ -79,6 +86,50 @@ def chain_map(prices: pl.DataFrame, *, max_gap_days: int = MAX_GAP_DAYS) -> pl.D
         {"isin": isins, "chain_isin": [latest[find(i)][1] for i in isins]},
         schema=CHAIN_SCHEMA,
     )
+
+
+@dataclass(frozen=True)
+class Segment:
+    """Days an instrument traded under one symbol. ``end`` is None for the last."""
+
+    symbol: str
+    start: date
+    end: date | None
+
+
+def rename_segments(history: pl.DataFrame) -> dict[str, list[Segment]]:
+    """Map every symbol of a renamed instrument to all its segments, oldest first.
+
+    Symbols that never changed are absent. tej-api's internal/handlers/renames.go
+    applies the same rules, so edge files and origin answers agree.
+    """
+    if history.is_empty():
+        return {}
+    rows = (
+        history.join(chain_from_history(history), on="isin")
+        .sort("chain_isin", "valid_from", "valid_to", "symbol")
+    )
+    out: dict[str, list[Segment]] = {}
+    last: dict[str, date] = {}
+    for part in rows.partition_by("chain_isin", maintain_order=True):
+        starts: list[tuple[str, date]] = []
+        end = date.min
+        for symbol, start, stop in part.select("symbol", "valid_from", "valid_to").iter_rows():
+            if starts and starts[-1][0] != symbol:
+                if stop <= end:
+                    continue
+                starts.append((symbol, max(start, end + timedelta(days=1))))
+            elif not starts:
+                starts.append((symbol, start))
+            end = max(end, stop)
+        if len(starts) < 2:
+            continue
+        ends = [s - timedelta(days=1) for _, s in starts[1:]] + [None]
+        segs = [Segment(sym, s, e) for (sym, s), e in zip(starts, ends, strict=True)]
+        for symbol in part["symbol"].unique():
+            if symbol not in last or end > last[symbol]:
+                out[symbol], last[symbol] = segs, end
+    return out
 
 
 def key_expr() -> pl.Expr:

@@ -20,12 +20,15 @@ whose content did not change.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date as date_cls
 from pathlib import Path
-from typing import Iterable
 
 import polars as pl
+
+from pipeline.instrument import Segment, rename_segments
+from pipeline.symbol_history import build_symbol_history
 
 OHLCV_COLS = [
     "date", "open", "high", "low", "close", "last", "prev_close",
@@ -75,7 +78,11 @@ def read_bhavcopy(paths: Iterable[Path | str]) -> pl.DataFrame:
 
 
 def export_ohlcv(prices: pl.DataFrame, exchange: str, out_dir: Path) -> int:
-    """One file per symbol, all series, rows ordered by (date, series)."""
+    """One file per symbol, all series, rows ordered by (date, series).
+
+    A renamed instrument has the full series under each of its symbols, with
+    the symbols in ``meta``.
+    """
     if prices.is_empty():
         return 0
     df = (
@@ -86,10 +93,32 @@ def export_ohlcv(prices: pl.DataFrame, exchange: str, out_dir: Path) -> int:
     root = out_dir / "api" / "v1" / "ohlcv" / exchange.lower()
     root.mkdir(parents=True, exist_ok=True)
     n = 0
-    for (symbol,), part in df.partition_by("symbol", as_dict=True, maintain_order=True).items():
-        _write(root / f"{symbol}.json", part.select(OHLCV_COLS))
+    renamed = rename_segments(build_symbol_history(prices, exchange))
+    parts = {s: p for (s,), p in df.partition_by("symbol", as_dict=True, maintain_order=True).items()}
+    for symbol, part in parts.items():
+        segs = renamed.get(symbol)
+        if segs:
+            part = pl.concat([
+                parts[s.symbol].filter(
+                    pl.col("date").is_between(s.start if i else date_cls.min, s.end or date_cls.max)
+                )
+                for i, s in enumerate(segs)
+            ])
+        _write(root / f"{symbol}.json", part.select(OHLCV_COLS), _rename_meta(segs))
         n += 1
     return n
+
+
+def _rename_meta(segs: list[Segment] | None) -> dict | None:
+    if not segs:
+        return None
+    return {
+        "symbol": segs[-1].symbol,
+        "symbol_history": [
+            {"symbol": s.symbol, "from": s.start.isoformat()} | ({"to": s.end.isoformat()} if s.end else {})
+            for s in segs
+        ],
+    }
 
 
 def export_snapshots(
@@ -116,21 +145,32 @@ def export_snapshots(
     return n
 
 
-def export_actions(actions: pl.DataFrame, out_dir: Path) -> int:
-    """One file per symbol across exchanges, rows by ex_date desc."""
+def export_actions(
+    actions: pl.DataFrame, out_dir: Path, renamed: dict[str, list[Segment]] | None = None
+) -> int:
+    """One file per symbol across exchanges, rows by ex_date desc. ``renamed`` symbols each get
+    the rows filed under any of the instrument's symbols."""
     if actions.is_empty():
         return 0
     df = actions.select(ACTION_COLS).sort(["symbol", "ex_date"], descending=[False, True])
     root = out_dir / "api" / "v1" / "actions"
     root.mkdir(parents=True, exist_ok=True)
     n = 0
-    for (symbol,), part in df.partition_by("symbol", as_dict=True, maintain_order=True).items():
+    parts = {s: p for (s,), p in df.partition_by("symbol", as_dict=True, maintain_order=True).items()}
+    renamed = renamed or {}
+    for symbol in sorted(parts.keys() | renamed.keys()):
+        segs = renamed.get(symbol)
+        found = [parts[s] for s in dict.fromkeys(x.symbol for x in segs or ()) if s in parts] if segs else [parts[symbol]]
+        if not found:
+            continue
+        part = pl.concat(found).sort("ex_date", descending=True, maintain_order=True)
+        meta = _rename_meta(segs)
         rows = [
             {k: v for k, v in row.items() if not (k in ACTION_OPTIONAL and v is None)}
             for row in part.to_dicts()
         ]
         (root / f"{symbol}.json").write_text(
-            json.dumps({"data": rows}, default=_json_default, separators=(",", ":")),
+            json.dumps({"data": rows} | ({"meta": meta} if meta else {}), default=_json_default, separators=(",", ":")),
             encoding="utf-8",
         )
         n += 1
@@ -165,13 +205,22 @@ def export_api_json(
     if "actions" in only and actions_dir is not None:
         apaths = sorted(Path(actions_dir).glob("*.parquet"))
         if apaths:
-            act_n = export_actions(pl.concat([pl.read_parquet(p) for p in apaths], how="vertical_relaxed"), out_dir)
+            # NSE renames win over BSE ones, as in tej-api.
+            renamed: dict[str, list[Segment]] = {}
+            for ex in ("bse", "nse"):
+                paths = sorted((prices_dir / ex).rglob("*.parquet"))
+                if paths:
+                    renamed |= rename_segments(build_symbol_history(read_bhavcopy(paths), ex))
+            act_n = export_actions(
+                pl.concat([pl.read_parquet(p) for p in apaths], how="vertical_relaxed"), out_dir, renamed
+            )
     return ExportResult(ohlcv_files=ohlcv_n, snapshot_files=snap_n, action_files=act_n)
 
 
-def _write(path: Path, df: pl.DataFrame) -> None:
+def _write(path: Path, df: pl.DataFrame, meta: dict | None = None) -> None:
+    tail = f',"meta":{json.dumps(meta, separators=(",", ":"))}}}' if meta else "}"
     # polars row-oriented JSON: dates as YYYY-MM-DD, compact, no trailing newline.
-    path.write_text('{"data":' + df.write_json() + "}", encoding="utf-8")
+    path.write_text('{"data":' + df.write_json() + tail, encoding="utf-8")
 
 
 def _json_default(v):  # noqa: ANN001

@@ -56,7 +56,7 @@ Era: the range listing is empty before April 2025. First period end is 2025-03-3
 - Banks have no `revenue_from_operations`: use `interest_earned` (+ `other_income` = `total_income`).
   `total_expenses` for banks is expenditure excluding provisions. `provisions` is bank only;
   NBFC impairment is `impairment_on_financial_instruments`.
-- `flags` (comma list) from sanity checks: `scale_suspect` (EPS vs PAT/shares off by 10^2..10^7),
+- `flags` (comma list) from sanity checks: `scale_suspect` (EPS vs PAT/shares off by 10^2..10^7, and more below),
   `eps_mismatch` (ratio outside 0.5 to 2), `eps_sign`, `owners_pat_zero`, `face_value_odd`,
   `ratio_as_percent:<field>`, `conflict:<field>`. Nothing is corrected silently.
 - Concept to field mapping: one table, `pipeline/results/parse.py::CONCEPTS`.
@@ -162,8 +162,58 @@ XBRL have no June record. NSE does not list them in symbol mode either (3 checke
 | `pat_placeholder` | Profit after tax filed as 1 or 1000 rupees against a real profit before tax |
 | `segment_pbt_mismatch` | Bank: profit before tax is over 25% away from its segment total |
 
-No filed amount is changed. The first five are recomputed from all filings on every build, so
+No filed amount is changed. The first five and `scale_suspect` are recomputed from all filings on every build, so
 `ytd_only_filing` can appear on an old row after a later filing: it is not strictly point in time.
+
+## Wrong scale in the filing (2026-12-24)
+
+Code: `pipeline/results/scale.py`, called from `store.cross_flags`, so it runs on stored rows in every
+build and needs no raw XBRL.
+
+`scale_suspect` now also means "off by a power of ten against the company's other filings". Amounts stay
+as filed. Each row is compared, per month, with the newest version of the company's other periods within
+460 days, in both natures for paid-up capital. It is set when any of these holds:
+
+- income, expenses and paid-up capital (or capital and the share count implied by profit over EPS) are off
+  by the same power of ten;
+- income, expenses, depreciation and finance costs are all off by the same 100x or more, while capital and
+  implied shares moved too;
+- paid-up capital alone is off by a power of ten and does not agree with profit over EPS;
+- paid-up capital is impossible: above 2 lakh crore, above 1 lakh crore without EPS to support it (Vodafone
+  Idea, 1.08 lakh crore, is real), or under 1 lakh;
+- a later version of the same period has the same amounts at another power of ten;
+- the row contradicts itself (the older check in `parse.sanity_flags`).
+
+A 100x move in income with unchanged capital is a real change (demergers, lumpy real estate) and is not
+flagged. The flag covers the row, not a field: on 749 of the 1,022 new rows only paid-up capital is wrong and
+the profit and loss amounts look right.
+
+`ratio_too_small:<field>`: a bank ratio divided by 100 twice. The ratio is null, the NPA amounts stay. The test
+uses only the same row: gross NPA ratio under 0.5% while the loans it implies would earn under 0.5% a year
+(98% of the other rows earn 9% to 21%, the lowest 1%); CET1 under 3% in such a row, or in a profitable bank with a sound book. Lakshmi Vilas
+(2019 and 2020) and Yes Bank (December 2019) did report CET1 near 1% and keep it. The filed value is not in our
+file any more, only in the XBRL. Unlike `scale_suspect` this flag is kept, never recomputed, on stored rows.
+
+Point in time, for `as_of` users:
+
+- No value depends on a later filing. Ratio nulls come from the row alone.
+- `scale_suspect` can appear on, or leave, an old row after a later filing, and `as_of` returns today's flags.
+  A backtest that drops flagged rows therefore uses a little hindsight about filing errors, not about results.
+- A company's newest or only filing has fewer neighbours, so some slips are flagged only a quarter later.
+
+Build `data/fundamentals/build-20261224c` against `build-20261224b`: same 194,905 rows, keys and order.
+1,022 rows (653 filings, 303 companies) gained `scale_suspect`, none lost it. 122 bank rows (68 filings, 9 banks)
+gained `ratio_too_small`. Nulled: gross NPA 104, net NPA 104, CET1 114, additional tier 1 10, ROA 108. A second
+build on its own output and a full `--reparse` from the archive both give an identical file.
+
+Checked by hand against neighbouring quarters: 60 random newly flagged filings, 1 wrong (TNTELE). All 60 match the
+raw XBRL, so the errors are in the filings. 30 random filings with nulled ratios, 0 wrong. Of 66 superseded
+rows whose correction is an exact power of ten, 62 are found without looking at the correction, and no corrected
+version is flagged.
+
+Known limits: TNTELE filed 1,000x too high for most of 2021 to 2025, so a few of its correct rows are flagged and most of
+the wrong ones are not. Capital that is wrong in most of a company's filings, below the impossible limits, is
+missed. `research/quarterly-results/check_scale.py OLD NEW` prints the comparison and a sample to review.
 
 ## Full legacy backfill
 

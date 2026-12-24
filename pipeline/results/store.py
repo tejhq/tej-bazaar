@@ -9,6 +9,7 @@ from typing import Any
 
 import polars as pl
 
+from pipeline.results import scale
 from pipeline.results.parse import VALUE_FIELDS
 
 PARSER_VERSION = 2
@@ -20,7 +21,9 @@ MISLABELLED = "period_mislabelled"
 YTD_DIFFERS = "ytd_differs"
 NPA_ZERO = "npa_ratio_zero"
 LATE = "late_broadcast"
-DERIVED_FLAGS = (YTD_ONLY, MISLABELLED, YTD_DIFFERS, NPA_ZERO, LATE)
+# Set with the null it explains, and kept: the filed value is gone from a stored row.
+RATIO_SMALL = "ratio_too_small"
+DERIVED_FLAGS = (YTD_ONLY, MISLABELLED, YTD_DIFFERS, NPA_ZERO, LATE, scale.SCALE)
 LATE_DAYS = 2
 
 FILING_SCHEMA: dict[str, pl.DataType] = {
@@ -273,6 +276,11 @@ def cross_flags(df: pl.DataFrame) -> pl.DataFrame:
     shorter wins and the year-to-date row loses `is_reporting_period`.
     """
     k = ["symbol", "nature", "period_end"]
+    slip, small = scale.scale_slips(df), scale.small_ratios(df)
+    df = df.with_columns(
+        slip.alias("_slip"),
+        *(small[f].alias(f"_low_{f}") for f in small.columns),
+    ).with_columns(pl.when(~pl.col(f"_low_{f}")).then(pl.col(f)).alias(f) for f in small.columns)
     df = df.with_columns(pl.col("flags").fill_null("").str.split(",").alias("_fl")).with_columns(
         (pl.col("is_reporting_period") | pl.col("_fl").list.contains(YTD_ONLY)).alias("is_reporting_period"),
         pl.col("_fl").list.eval(pl.element().filter(~pl.element().is_in([*DERIVED_FLAGS, ""]))).alias("_fl"),
@@ -299,12 +307,14 @@ def cross_flags(df: pl.DataFrame) -> pl.DataFrame:
         (pl.col("_demote") & ~pl.col("_qtr") & ~pl.col("_ytd"), YTD_DIFFERS),
         ((pl.col("format") == "bank") & (pl.col("gross_npa_ratio") == 0), NPA_ZERO),
         (_is_legacy() & (lag > LATE_DAYS), LATE),
+        (pl.col("_slip"), scale.SCALE),
+        *((pl.col(f"_low_{f}"), f"{RATIO_SMALL}:{f}") for f in small.columns),
     ):
         df = df.with_columns(_add_flag(cond, name))
     return df.with_columns(
         (pl.col("is_reporting_period") & ~pl.col("_demote")).alias("is_reporting_period"),
         pl.when(pl.col("_fl").list.len() > 0).then(pl.col("_fl").list.unique().list.sort().list.join(",")).alias("flags"),
-    ).drop("_fl", "_demote", "_r", "_ytd", "_qtr")
+    ).drop("_fl", "_demote", "_r", "_ytd", "_qtr", "_slip", *(f"_low_{f}" for f in small.columns))
 
 
 def sort_rows(df: pl.DataFrame) -> pl.DataFrame:

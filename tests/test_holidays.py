@@ -70,15 +70,20 @@ def test_closed_day_the_old_calendar_had_open():
     assert not holidays.is_trading_day(date(2013, 11, 15), "NSE")
 
 
+def test_2027_closures():
+    days = holidays.trading_days_between(date(2027, 1, 1), date(2027, 12, 31), "NSE")
+    assert len(days) == 252  # 251 full days and the Muhurat session
+    assert date(2027, 3, 22) not in days  # Holi
+    assert date(2027, 10, 29) in days  # Muhurat, Friday
+    assert holidays.next_trading_day(date(2027, 4, 13), "NSE") == date(2027, 4, 16)
+
+
 def test_year_without_a_list_counts_weekdays():
-    assert holidays.is_listed(date(2026, 12, 31))
-    assert not holidays.is_listed(date(2027, 1, 1))
-    assert holidays.is_trading_day(date(2027, 1, 1), "NSE")  # Friday
-    assert not holidays.is_trading_day(date(2027, 1, 2), "NSE")  # Saturday
-    assert holidays.next_trading_day(date(2026, 12, 31), "NSE") == date(2027, 1, 1)
-    assert holidays.trading_days_between(date(2026, 12, 31), date(2027, 1, 4), "NSE") == [
-        date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 4),
-    ]
+    assert holidays.is_listed(date(2027, 12, 31))
+    assert not holidays.is_listed(date(2028, 1, 1))
+    assert not holidays.is_trading_day(date(2028, 1, 1), "NSE")  # Saturday
+    assert holidays.is_trading_day(date(2028, 1, 26), "NSE")  # Republic Day, not listed yet
+    assert holidays.next_trading_day(date(2027, 12, 31), "NSE") == date(2028, 1, 3)
 
 
 def test_weekday_after_special_sunday_previous_is_the_special_session():

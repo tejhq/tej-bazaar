@@ -177,7 +177,8 @@ def compute_unusual(
                 pl.col("volume_ratio"), pl.lit(1.0), pl.col("vol_z")),
         _signal(df, "move", (move_z.abs() >= Z_MIN) & (pl.col("ret_1d").abs() >= 0.03),
                 pl.col("ret_1d"), pl.col("ret_std"), move_z),
-        _signal(df, "gap", (gap_z.abs() >= Z_MIN) & (pl.col("gap").abs() >= 0.02) & (pl.col("volume_ratio") >= 0.5),
+        # A demerger priced from the close (basis `close` in actions/curated.csv) moves exactly 0; its open is unreliable.
+        _signal(df, "gap", (gap_z.abs() >= Z_MIN) & (pl.col("gap").abs() >= 0.02) & (pl.col("volume_ratio") >= 0.5) & ~(pl.col("_step").fill_null(False) & (pl.col("ret_1d").abs() < 1e-6)),
                 pl.col("gap"), pl.col("ret_std"), gap_z),
         _signal(df, "delivery", (dlv_z >= Z_MIN) & (pl.col("volume_ratio") >= 0.5),
                 pl.col("delivery_pct"), pl.col("dlv_mean"), dlv_z),

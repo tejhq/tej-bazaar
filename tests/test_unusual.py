@@ -78,3 +78,12 @@ def test_delivery_high_flagged():
 
 def test_empty():
     assert compute_unusual(_prices().clear()).is_empty()
+
+
+def test_no_gap_when_a_demerger_is_priced_from_the_close():
+    opened = pl.when(pl.col("date") == LAST).then(pl.col("open") * 5).otherwise("open")
+    df = _prices(factor_step_at=N - 1).with_columns(open=opened)
+    assert "gap" in _signals(df)
+    prev = df.filter(pl.col("date") == DAYS[-2])["adj_close"][0]
+    flat = pl.when(pl.col("date") == LAST).then(prev).otherwise("adj_close")
+    assert "gap" not in _signals(df.with_columns(adj_close=flat))

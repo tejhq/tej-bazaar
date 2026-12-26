@@ -45,15 +45,29 @@ configs:
     data_files: "delivery/bse/year=*/bse_*.parquet"
 ---
 
-# tejhq/indian-markets
+# NSE and BSE stock data, end of day, since 2010
 
-End-of-day data for every **NSE** and **BSE** listed equity, built straight from the exchanges' official bhavcopy. Seven parquet trees: raw prices, corporate actions, back-adjusted prices, symbol history, derived metrics, a survivorship-bias-free liquidity universe, and NSE and BSE delivery quantity and delivery %, plus a `demerger_factors` sidecar that logs how each demerger was priced. Every time series here runs to the end of the month before last: rows dated on or after the first day of the previous month are not in this dataset, so it always trails the API by more than a month. Corporate actions follow the same rule by `ex_date`. Symbol history is published in full. The pipeline runs every trading day, so a month's rows appear here once the month after it has ended.
+Daily prices for every **NSE** and **BSE** listed equity as parquet, built from the exchanges' official bhavcopy: raw and split, bonus, dividend and demerger adjusted prices, corporate actions, symbol history, delivery %, returns and rolling stats, and a universe that keeps delisted stocks.
 
-Current data is on the [TejHQ API](https://api.tejhq.dev). Raw OHLCV is on the free keyless tier. Adjusted prices and delivery need a free key from [tejhq.dev/keys](https://tejhq.dev/keys).
+> **This dataset trails by one to two months.** It stops at the end of the month before last. For data up to the last close, use the API:
+>
+> - **No key:** daily prices and corporate actions for any stock.
+> - **Free key:** adjusted prices, delivery % and the latest quarterly results, 1,000 calls a day. **[Get a free key](https://tejhq.dev/keys?utm_source=huggingface&utm_medium=dataset&utm_campaign=free-key)**
+> - **Retail, ₹599 a month:** these same files up to the last close, plus NSE futures and options since 2010. **[See what Retail adds](https://tejhq.dev/fo?utm_source=huggingface&utm_medium=dataset&utm_campaign=retail)**
 
-Need these same files up to the latest trading day? Retail and Quant keys download every tree here as whole parquet files through `/v1/bulk`, current to the last close, along with NSE F&O, insider trades, deals and index membership, which are not on HuggingFace. See [bulk downloads](https://tejhq.dev/blog/bulk-parquet-downloads).
+```python
+# pip install tejhq
+from tej import Client
 
-No broker, no auth, no scraping. The same data is served at [api.tejhq.dev](https://api.tejhq.dev) and mirrored on Cloudflare R2.
+rows = Client().ohlcv("RELIANCE", "nse", "2026-01-01", "2026-12-24")            # no key
+adj = Client(api_key="tej_live_...").adjusted("RELIANCE", "nse", "2020-01-01", "2026-12-24")  # free key
+```
+
+Offline history needs nothing but this page: see [Quickstart](#quickstart).
+
+## What is here
+
+Seven parquet trees, plus a `demerger_factors` sidecar that logs how each demerger was priced. Rows dated on or after the first day of the previous month are left out, and corporate actions follow the same rule by `ex_date`. Symbol history is published in full. The pipeline runs every trading day, so a month's rows appear here once the month after it has ended.
 
 ## Coverage
 
@@ -119,7 +133,7 @@ One file per exchange per year, up to the end of the month before last. Every ra
 
 Dividend factor follows the NSE convention, `(prev_close - cash) / prev_close`, with `prev_close` taken from the session before the ex date across the full history; several payouts on one ex date are summed.
 
-Demergers are scaled by `ex_open / prev_close`. On a demerger ex date the exchange prices the parent without the spun-off business: since 2023 in a special pre-open call auction whose discovered price is the day's open, before that in the normal pre-open. So `V = prev_close - ex_open` is the value per parent share that moved out, and history before the ex date is scaled by `(prev_close - V) / prev_close`. For RELIANCE on 2023-07-20 that gives V = 261.85, the deemed price NSE set for Jio Financial Services, and a factor of 0.908; for ITC on 2025-01-06, V = 26.00 (ITC Hotels at 1:10); for SIEMENS on 2025-04-07, V = 2,478.15 (Siemens Energy India). A demerger is left unscaled, and logged, when the drop at the open is within 2.5 times the stock's own trailing opening-gap volatility or under 1%, when the open is at or above the previous close, when the factor would be below 0.02, when the close and the open disagree by more than about 28%, or when there is no session within 5 days of the ex date or within 10 days before it. Same-day dividends and bonuses are taken out before V is computed. Only rows the corporate-actions feed types as `demerger` are scaled; schemes the feed files as `other` are not. Every decision, applied or not, is in `demerger_factors/`: `isin`, `chain_isin`, `symbol`, `ex_date`, the previous close and ex-date open and close used, `gap_sigma`, `value` (V), `factor`, `method`, `status` (`adjusted` or `skipped`) and `reason` (`deep` flags a factor under 0.3 that was still applied).
+Demergers are scaled by `ex_open / prev_close`. On a demerger ex date the exchange prices the parent without the spun-off business: since 2023 in a special pre-open call auction whose discovered price is the day's open, before that in the normal pre-open. So `V = prev_close - ex_open` is the value per parent share that moved out, and history before the ex date is scaled by `(prev_close - V) / prev_close`. For RELIANCE on 2023-07-20 that gives V = 261.85, the deemed price NSE set for Jio Financial Services, and a factor of 0.908; for ITC on 2025-01-06, V = 26.00 (ITC Hotels at 1:10); for SIEMENS on 2025-04-07, V = 2,478.15 (Siemens Energy India). A demerger is left unscaled, and logged, when the drop at the open is within 2.5 times the stock's own trailing opening-gap volatility or under 1%, when the open is at or above the previous close, when the factor would be below 0.02, when the close and the open disagree by more than about 28%, or when there is no session within 5 days of the ex date or within 10 days before it. Same-day dividends and bonuses are taken out before V is computed. Rows the corporate-actions feed types as `demerger` are scaled, and so are demergers it files as "Scheme Of Arrangement" when they are on a list checked against public sources; other schemes are not. Every decision, applied or not, is in `demerger_factors/`: `isin`, `chain_isin`, `symbol`, `ex_date`, the previous close and ex-date open and close used, `gap_sigma`, `value` (V), `factor`, `method`, `status` (`adjusted` or `skipped`) and `reason` (`deep` flags a factor under 0.3 that was still applied).
 
 Rights issues, buybacks and mergers are still not scaled.
 
@@ -225,7 +239,7 @@ actions = load_dataset("tejhq/indian-markets", "actions")
 curl "https://api.tejhq.dev/v1/ohlcv/nse/RELIANCE?from=2024-01-01&to=2024-12-31"
 ```
 
-The API is current to the latest trading day. No key needed for prices, snapshots, actions and the pipeline status at `/v1/status`. Adjusted prices, delivery and symbol history need a free key from [tejhq.dev/keys](https://tejhq.dev/keys). Daily metrics, the current universe, batch, resolve, the screener, NSE F&O and whole-file downloads up to the latest close (`/v1/bulk`) need a Retail or Quant key.
+The API is current to the latest trading day. No key needed for prices, snapshots, actions and the pipeline status at `/v1/status`. Adjusted prices, delivery and symbol history need a free key from [tejhq.dev/keys](https://tejhq.dev/keys?utm_source=huggingface&utm_medium=dataset&utm_campaign=rest). Daily metrics, the current universe, batch, resolve, the screener, NSE F&O and whole-file downloads up to the latest close (`/v1/bulk`) need a Retail or Quant key.
 
 ## Caveats
 
@@ -240,4 +254,4 @@ The API is current to the latest trading day. No key needed for prices, snapshot
 - **Pipeline:** [github.com/tejhq/tej-bazaar](https://github.com/tejhq/tej-bazaar), MIT. Every tree here is reproducible from it.
 - **Data:** The MIT licence covers the code, not the data. The data is derived from exchange-published files and TejHQ holds no exchange licence, so it cannot grant rights on the exchanges' behalf. Free for personal and research use; check NSE and BSE terms before redistribution or commercial use.
 
-Part of [TejHQ](https://tejhq.dev): open, free, end-of-day market data for India. Build log on the [blog](https://tejhq.dev/blog).
+Part of [TejHQ](https://tejhq.dev/?utm_source=huggingface&utm_medium=dataset&utm_campaign=footer): open, free, end-of-day market data for India. Build log on the [blog](https://tejhq.dev/blog?utm_source=huggingface&utm_medium=dataset&utm_campaign=footer).

@@ -1222,6 +1222,7 @@ def actions_reparse(
         curated_split_rows,
         curated_types,
         is_curated,
+        refiled,
     )
     from pipeline.actions.derive import is_derived
     from pipeline.actions.parse import _classify, _dividend_alongside, _extract_details
@@ -1272,7 +1273,8 @@ def actions_reparse(
             # factor silently stayed 1.0 however well the details parsed.
             kind = _classify(subj) if subj else t
             for k in curated_types(ex, row["symbol"], row["ex_date"], kind):
-                rows.append({**row, **dict(zip(cols, (k, *_extract_details(k, subj or ""))))})
+                moved = refiled(ex, row["symbol"], row["ex_date"], k)
+                rows.append({**row, **moved, **dict(zip(cols, (k, *_extract_details(k, subj or ""))))})
             cash = _dividend_alongside(kind, subj or "")
             if cash is not None:
                 rows.append({**row, **dict(zip(cols, ("dividend", None, None, cash, None, None)))})

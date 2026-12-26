@@ -24,6 +24,13 @@ import polars as pl
 from pipeline.actions.schema import ACTION_SCHEMA
 
 CURATED_PATH = Path(__file__).with_name("curated.csv")
+# Rows NSE filed under another company, moved to the one the notice names:
+# https://dhunseritea.com/wp-content/uploads/2021/06/Notice-of-Postal-Ballot.pdf
+MISFILED = {
+    ("DVL", date(2021, 8, 5), "bonus"): {
+        "symbol": "DTIL", "isin": "INE341R01014", "company": "Dhunseri Tea & Industries Limited",
+    },
+}
 CURATED_NOTE = "Added from a published notice; no row in the exchange corporate actions feed"
 
 
@@ -86,6 +93,11 @@ def curated_types(exchange: str, symbol: str, ex_date: date, kind: str) -> list[
     return ["dividend", "demerger"] if kind == "dividend" else ["demerger"]
 
 
+def refiled(exchange: str, symbol: str, ex_date: date, kind: str) -> dict[str, str]:
+    """Company fields to overwrite when the exchange filed the row under the wrong company."""
+    return MISFILED.get((symbol, ex_date, kind), {}) if exchange == "NSE" else {}
+
+
 def curated_split_rows(year: int) -> list[dict]:
     """Action rows for the listed splits of `year`, which the exchange feed lacks."""
     return [
@@ -137,5 +149,5 @@ def with_price_basis(actions: pl.DataFrame) -> pl.DataFrame:
 
 __all__ = [
     "CURATED_NOTE", "Curated", "curated_dates", "curated_split_rows", "curated_types",
-    "is_curated", "load_curated", "with_price_basis",
+    "is_curated", "load_curated", "refiled", "with_price_basis",
 ]

@@ -89,6 +89,24 @@ def test_reparse_applies_the_list_once(tmp_path: Path):
         assert pl.read_parquet(tmp_path / f"{s}.parquet").equals(got[s])
 
 
+def test_a_bonus_filed_under_another_company_moves_to_the_one_that_issued_it(tmp_path: Path):
+    ex = date(2021, 8, 5)
+    rec = {"symbol": "DVL", "isin": "INE477B01010", "comp": "Dhunseri Ventures Limited", "series": "EQ", "exDate": "05-Aug-2021"}
+    [bonus] = parse_nse_record(rec | {"subject": "Bonus 1:2"})
+    [dividend] = parse_nse_record(rec | {"subject": "Annual General Meeting/Dividend - Rs 2.50 Per Share"})
+    assert (bonus.symbol, bonus.isin, bonus.ratio_num, bonus.ratio_den) == ("DTIL", "INE341R01014", 1, 2)
+    assert dividend.symbol == "DVL"
+
+    path = tmp_path / "nse_2021.parquet"
+    stored = [_row("DVL", ex, "bonus", "Bonus 1:2", isin="INE477B01010", ratio_num=1, ratio_den=2),
+              _row("DVL", date(2021, 8, 6), "bonus", "Bonus 1:2", isin="INE477B01010", ratio_num=1, ratio_den=2)]
+    to_polars(stored).write_parquet(path)
+    for _ in range(2):
+        _reparse(tmp_path)
+        got = pl.read_parquet(path).filter(pl.col("type") == "bonus")
+        assert got.select("symbol", "isin").rows() == [("DTIL", "INE341R01014"), ("DVL", "INE477B01010")]
+
+
 def test_derive_leaves_listed_dates_alone():
     def jump(symbol):
         return Jump(symbol=symbol, prev_date=date(2016, 5, 10), date=date(2016, 5, 11), prev_close=130.0, close=13.0, ratio=0.1, cause="no action")

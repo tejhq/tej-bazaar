@@ -914,6 +914,33 @@ def fo_stats(
     console.print(f"fo stats {year}: {out.height:,} rows, {out['date'].n_unique()} days -> {path}")
 
 
+@fo_app.command("pages")
+def fo_pages_cmd(
+    fo_dir: Annotated[Path, typer.Option("--fo-dir", help="F&O tree root holding nse/year=YYYY/")] = DEFAULT_FO_OUT_DIR,
+    stats_dir: Annotated[Path, typer.Option("--stats-dir")] = Path("data/stats/fo_stats"),
+    greeks_dir: Annotated[Path, typer.Option("--greeks-dir")] = Path("data/stats/fo_greeks"),
+    out: Annotated[Path, typer.Option("--out")] = Path("data/fo_pages/api/v1/fo/pages.json"),
+) -> None:
+    """Latest day's F&O figures per underlying as one JSON file, for the website's symbol pages."""
+    import json
+
+    from pipeline.fo_pages import fo_pages
+
+    _banner()
+    files = sorted(stats_dir.glob("nse_*.parquet"))[-2:]
+    if not files:
+        raise typer.BadParameter(f"no F&O stats under {stats_dir}")
+    stats = pl.concat([pl.read_parquet(f) for f in files], how="diagonal_relaxed")
+    last = stats["date"].max()
+    rows = pl.scan_parquet(sorted((fo_dir / "nse" / f"year={last.year}").rglob("*.parquet")))
+    rows = rows.filter(pl.col("date") == last).unique(subset=FO_KEY, keep="last").collect()
+    greeks = pl.scan_parquet(greeks_dir / f"nse_{last.year}.parquet").filter(pl.col("date") == last).collect()
+    pages = fo_pages(stats, rows, greeks)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(pages, separators=(",", ":"), allow_nan=False))
+    console.print(f"fo pages {last}: {len(pages['symbols'])} symbols, {out.stat().st_size / 1e6:.1f} MB -> {out}")
+
+
 events_app = typer.Typer(
     name="events",
     help="NSE bulk/block deals, insider (PIT Reg 7), SAST Reg 29 and Reg 31 pledges. Private bucket only.",

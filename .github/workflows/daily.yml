@@ -699,6 +699,19 @@ jobs:
           done
           tej-bazaar publish-r2 --data-dir data/stats --bucket "$FO_BUCKET"
 
+      - name: Latest day per symbol, for the website
+        # Public: the pages show the strikes near the money, totals and a year of open interest.
+        # Nothing downstream needs it. The website build stops if this file goes a week stale.
+        continue-on-error: true
+        if: steps.fetched.outputs.years != ''
+        run: |
+          Y=$(date -u +%Y)
+          if [ -f "data/stats/fo_stats/nse_$Y.parquet" ]; then
+            tej-bazaar pull-r2 --prefix "fo_stats/nse_$((Y - 1)).parquet" --data-dir data/stats --bucket "$FO_BUCKET"
+            tej-bazaar fo pages --fo-dir data/out/fo
+            tej-bazaar publish-r2 --data-dir data/fo_pages --bucket tej-bazaar
+          fi
+
       - name: F&O may lag, but not by three trading days
         run: |
           tej-bazaar check-sessions \

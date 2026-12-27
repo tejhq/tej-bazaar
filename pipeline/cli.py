@@ -70,6 +70,7 @@ from pipeline.fetch import (
     fetch_nse,
 )
 from pipeline.fo import FO_KEY, fetch_nse_fo, fo_csv_name, parse_fo
+from pipeline.fo_recent import fo_recent, is_current
 from pipeline.fo_stats import compute_fo_stats
 from pipeline.results.commands import register as register_results
 from pipeline.shareholding.commands import register as register_shareholding
@@ -874,7 +875,8 @@ def fo_stats(
 ) -> None:
     """Per-underlying, per-expiry daily stats (PCR, max pain, buildup, rollover, ATM IV, skew) for one year.
 
-    Also writes IV and Greeks for every traded option to `<greeks-dir>/nse_<year>.parquet`.
+    Also writes IV and Greeks for every traded option to `<greeks-dir>/nse_<year>.parquet`. For
+    the current year it writes the last sessions to `fo_recent/nse.parquet` beside `<out-dir>`.
 
     Reads the year's rollup and dailies, plus the previous year's last week
     when present so the first session gets a settle change. Writes
@@ -912,6 +914,12 @@ def fo_stats(
     path = out_dir / f"nse_{year}.parquet"
     out.write_parquet(path, compression="zstd", row_group_size=5_000)
     console.print(f"fo stats {year}: {out.height:,} rows, {out['date'].n_unique()} days -> {path}")
+    if is_current(year, date.today()):
+        recent = fo_recent(pl.scan_parquet(cur).unique(subset=FO_KEY, keep="last"), greeks)
+        rpath = out_dir.parent / "fo_recent" / "nse.parquet"
+        rpath.parent.mkdir(parents=True, exist_ok=True)
+        recent.write_parquet(rpath, compression="zstd", row_group_size=10_000)
+        console.print(f"fo recent: {recent.height:,} rows, {recent['date'].n_unique()} days -> {rpath}")
 
 
 @fo_app.command("pages")

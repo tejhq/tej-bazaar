@@ -70,7 +70,7 @@ from pipeline.fetch import (
     fetch_nse,
 )
 from pipeline.fo import FO_KEY, fetch_nse_fo, fo_csv_name, parse_fo
-from pipeline.fo_recent import fo_recent, is_current
+from pipeline.fo_recent import fo_recent, is_current, write_fo_months
 from pipeline.fo_stats import compute_fo_stats
 from pipeline.results.commands import register as register_results
 from pipeline.shareholding.commands import register as register_shareholding
@@ -877,6 +877,7 @@ def fo_stats(
 
     Also writes IV and Greeks for every traded option to `<greeks-dir>/nse_<year>.parquet`. For
     the current year it writes the last sessions to `fo_recent/nse.parquet` beside `<out-dir>`.
+    Every contract with Greeks also goes to `fo_months/nse/<YYYY-MM>/<SYMBOL>.parquet` beside `<out-dir>`.
 
     Reads the year's rollup and dailies, plus the previous year's last week
     when present so the first session gets a settle change. Writes
@@ -920,6 +921,30 @@ def fo_stats(
         rpath.parent.mkdir(parents=True, exist_ok=True)
         recent.write_parquet(rpath, compression="zstd", row_group_size=10_000)
         console.print(f"fo recent: {recent.height:,} rows, {recent['date'].n_unique()} days -> {rpath}")
+        del recent
+    del df, out, greeks
+    _fo_months(year, cur, gpath, out_dir.parent / "fo_months" / "nse")
+
+
+def _fo_months(year: int, files: list[Path], greeks: Path, out_dir: Path) -> None:
+    rows = pl.scan_parquet(files).unique(subset=FO_KEY, keep="last")
+    n = write_fo_months(rows, pl.scan_parquet(greeks), out_dir)
+    console.print(f"fo months {year}: {n:,} files -> {out_dir}")
+
+
+@fo_app.command("months")
+def fo_months_cmd(
+    year: Annotated[int, typer.Option("--year", help="Calendar year to write")],
+    fo_dir: Annotated[Path, typer.Option("--fo-dir", help="F&O tree root holding nse/year=YYYY/")] = DEFAULT_FO_OUT_DIR,
+    greeks_dir: Annotated[Path, typer.Option("--greeks-dir")] = Path("data/stats/fo_greeks"),
+    out_dir: Annotated[Path, typer.Option("--out-dir")] = Path("data/months/fo_months/nse"),
+) -> None:
+    """Rebuild one year's per-symbol month files from the F&O and Greeks files already on disk."""
+    _banner()
+    files = sorted((fo_dir / "nse" / f"year={year}").rglob("*.parquet"))
+    if not files:
+        raise typer.BadParameter(f"no F&O parquet under {fo_dir / 'nse' / f'year={year}'}")
+    _fo_months(year, files, greeks_dir / f"nse_{year}.parquet", out_dir)
 
 
 @fo_app.command("pages")

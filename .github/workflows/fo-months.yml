@@ -1,0 +1,51 @@
+name: fo-months
+
+# Rebuild the per-symbol month files tej-api reads option chains from, for past
+# years. The nightly job keeps the current year fresh; run this once to seed, or
+# after a past year's F&O or Greeks file changes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'JSON list of years, e.g. [2019] or [2024, 2025]'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        year: ${{ fromJSON(inputs.years) }}
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      FO_BUCKET: ${{ vars.FO_BUCKET }}
+      YEAR: ${{ matrix.year }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.11'
+          enable-cache: false
+          activate-environment: true
+
+      - run: uv sync --locked
+
+      - name: Pull the year's F&O and Greeks
+        run: |
+          tej-bazaar pull-r2 --prefix "fo/nse/year=$YEAR/" --data-dir data/out --bucket "$FO_BUCKET"
+          tej-bazaar pull-r2 --prefix "fo_greeks/nse_$YEAR.parquet" --data-dir data/stats --bucket "$FO_BUCKET"
+
+      - name: Build and publish
+        run: |
+          tej-bazaar fo months --year "$YEAR" --fo-dir data/out/fo
+          tej-bazaar publish-r2 --data-dir data/months --bucket "$FO_BUCKET"

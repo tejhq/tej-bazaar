@@ -1,7 +1,7 @@
 name: fo-months
 
-# Rebuild the per-symbol month files tej-api reads option chains from, for past
-# years. The nightly job keeps the current year fresh; run this once to seed, or
+# Rebuild the small files tej-api reads option chains (fo_months) and futures
+# (fo_futures) from, for past years. The nightly job keeps the current year fresh; run this once to seed, or
 # after a past year's F&O or Greeks file changes.
 
 on:

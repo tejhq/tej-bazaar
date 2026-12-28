@@ -3,6 +3,7 @@
 `fo_recent/nse.parquet` holds the last few sessions, kept on tej-api's local disk.
 `fo_months/nse/YYYY-MM/SYMBOL.parquet` holds one symbol's month, mostly under 100 KB. A chain
 from the yearly files takes tens of round trips to R2, one per column; a month file takes one.
+`fo_futures/nse_YYYY.parquet` holds every symbol's futures for a year, about 3 MB.
 """
 
 from __future__ import annotations
@@ -33,6 +34,14 @@ def with_greeks(rows: pl.LazyFrame, greeks: pl.LazyFrame) -> pl.LazyFrame:
     """Every contract in `rows`, futures included, with its Greeks, sorted by symbol then date."""
     out = rows.join(greeks.select(*_KEY, *GREEKS), on=_KEY, how="left", validate="m:1")
     return out.sort([*_KEY, "instrument"])
+
+
+def write_fo_futures(rows: pl.LazyFrame, path: Path) -> int:
+    """Write the futures in `rows` to one file sorted by symbol then date; returns the row count."""
+    out = rows.filter(pl.col("instrument").str.starts_with("FUT")).collect().sort(["symbol", "date", "expiry"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.write_parquet(path, compression="zstd", row_group_size=10_000)
+    return out.height
 
 
 def write_fo_months(rows: pl.LazyFrame, greeks: pl.LazyFrame, out_dir: Path) -> int:

@@ -2,7 +2,7 @@ from datetime import date
 
 import polars as pl
 
-from pipeline.fo_recent import GREEKS, fo_recent, is_current, write_fo_months
+from pipeline.fo_recent import GREEKS, fo_recent, is_current, write_fo_futures, write_fo_months
 
 DAYS = [date(2026, 12, d) for d in (17, 18, 21, 22, 23, 24)]
 
@@ -46,3 +46,11 @@ def test_month_files_hold_every_contract_once(tmp_path, monkeypatch):
     assert out.select(rows.columns).sort(rows.columns).equals(rows.sort(rows.columns))
     assert out["iv"].count() == greeks.height
     assert pl.read_parquet(tmp_path / files[-1])["date"].is_sorted()
+
+
+def test_futures_file_holds_only_futures(tmp_path):
+    path = tmp_path / "fo_futures" / "nse_2026.parquet"
+    assert write_fo_futures(_rows().lazy(), path) == len(DAYS)
+    out = pl.read_parquet(path)
+    assert out["instrument"].unique().to_list() == ["FUTIDX"]
+    assert out["date"].to_list() == DAYS

@@ -239,6 +239,8 @@ Black-76 on the forward of the option's own expiry: the same-expiry future's clo
 
 `fo_months/nse/<YYYY-MM>/<SYMBOL>.parquet`: every contract of one symbol in one month, futures included, with the F&O columns and `iv`, `delta`, `gamma`, `theta`, `vega` joined in. Same rows as `fo/` and `fo_greeks/`, in files small enough (mostly under 100 KB) for tej-api to fetch whole when it answers `/v1/fo/chain`. `fo stats` writes the year it runs for. The `fo-months` workflow rebuilds past years.
 
+`fo_futures/nse_<YYYY>.parquet` is written alongside: every symbol's futures for the year, about 3 MB, for `/v1/fo/futures`.
+
 #### 9. API edge JSON (`api/v1/`, R2 only)
 
 `tej-bazaar export-json` pre-renders the tej-api free tier as static JSON:

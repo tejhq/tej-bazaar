@@ -235,6 +235,10 @@ One file per year, `fo_greeks/nse_<YYYY>.parquet`, written by the same `fo stats
 
 Black-76 on the forward of the option's own expiry: the same-expiry future's close when it traded, else its settle; with no future, put-call parity at the strike where call and put are closest (`forward_source`). Time is calendar days to expiry over 365, the rate is the RBI repo rate in force that day (`pipeline/fo_greeks.py`), and CA/PA are treated as European. `iv` is null when the close is outside the no-arbitrage bounds. `delta` and `gamma` are against the forward, `theta` per calendar day, `vega` per volatility point. Illiquid strikes print stale closes, so filter on `contracts` before trusting a wing.
 
+#### 8d. F&O by symbol and month (`fo_months/`, private bucket)
+
+`fo_months/nse/<YYYY-MM>/<SYMBOL>.parquet`: every contract of one symbol in one month, futures included, with the F&O columns and `iv`, `delta`, `gamma`, `theta`, `vega` joined in. Same rows as `fo/` and `fo_greeks/`, in files small enough (mostly under 100 KB) for tej-api to fetch whole when it answers `/v1/fo/chain`. `fo stats` writes the year it runs for. The `fo-months` workflow rebuilds past years.
+
 #### 9. API edge JSON (`api/v1/`, R2 only)
 
 `tej-bazaar export-json` pre-renders the tej-api free tier as static JSON:

@@ -1488,6 +1488,39 @@ def actions_fill_isin(
         console.print(f"{ex}: filled {filled} action ISINs")
 
 
+@actions_app.command("as-traded")
+def actions_as_traded(
+    out_dir: Annotated[Path, typer.Option("--out-dir", help="Where the corrected copies go")],
+    history_dir: Annotated[
+        Path, typer.Option("--history-dir", help="Directory of symbol-history parquet")
+    ] = Path("data/derived/symbol_history"),
+    actions_dir: Annotated[
+        Path, typer.Option("--actions-dir", help="Directory of action parquet")
+    ] = DEFAULT_ACTIONS_OUT_DIR,
+) -> None:
+    """Write copies of the action files with the symbol and ISIN that traded before each ex date.
+
+    For publishing only. The source files stay as filed: the next run reads them back.
+    """
+    _banner()
+    from pipeline.actions.published import as_traded
+
+    if out_dir.resolve() == actions_dir.resolve():
+        raise typer.BadParameter("--out-dir must differ from --actions-dir")
+    paths = sorted(p for p in actions_dir.glob("*_*.parquet") if _year_from_actions_filename(p) is not None)
+    histories = {ex: history_dir / f"{ex}.parquet" for ex in {p.stem.split("_")[0] for p in paths}}
+    missing = [str(p) for p in histories.values() if not p.exists()]
+    if not paths or missing:
+        raise typer.BadParameter(f"no {', '.join(missing) or f'action files under {actions_dir}'}")
+    history = pl.concat([pl.read_parquet(p) for p in histories.values()], how="vertical_relaxed")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for path in paths:
+        df = pl.read_parquet(path)
+        out = as_traded(df, history)
+        out.write_parquet(out_dir / path.name, compression="zstd")
+        console.print(f"{path.name}: {out.height} rows, {df.height - out.height} repeats dropped")
+
+
 @actions_app.command("audit")
 def actions_audit(
     adjusted_dir: Annotated[

@@ -401,8 +401,12 @@ jobs:
         run: |
           mkdir -p data/derived/actions
           cp data/out/actions/*.parquet data/derived/actions/
+          # What consumers read names the symbol and ISIN that traded before each
+          # ex date. data/derived/actions stays as filed: R2 feeds it to the next run.
+          tej-bazaar actions as-traded --actions-dir data/out/actions \
+            --history-dir data/derived/symbol_history --out-dir data/published/actions
           # Under data/api, so R2 only.
-          tej-bazaar combine --src data/derived/actions --date-col ex_date \
+          tej-bazaar combine --src data/published/actions --date-col ex_date \
             --first-year 2010 --out data/api/actions_history/all.parquet
 
       - name: Audit the adjusted series
@@ -443,7 +447,7 @@ jobs:
       - name: Export edge JSON (actions)
         run: |
           tej-bazaar export-json \
-            --prices-dir data/out --actions-dir data/out/actions \
+            --prices-dir data/out --actions-dir data/published/actions \
             --out-dir data/api --only actions
           tej-bazaar publish-r2 --data-dir data/api --bucket tej-bazaar
 
@@ -458,6 +462,8 @@ jobs:
           # HF gets every time series only up to the first of the previous month (actions by
           # ex_date); the API and R2 keep the daily files. Files with nothing
           # before the cutoff are deleted on HF.
+          # R2 already has the actions as filed; HF gets the corrected copies.
+          cp data/published/actions/*.parquet data/derived/actions/
           tej-bazaar hf-stage --src data/derived --dst data/hf \
             --as-of "${{ needs.prices.outputs.date }}" \
             --removed-list data/hf-removed.txt

@@ -78,13 +78,15 @@ def _clean_ratio(ratio: float) -> float | None:
 def derive_splits(
     jumps: list[Jump],
     actions: pl.DataFrame | None = None,
+    exchange: str = "NSE",
     nearby_days: int = NEARBY_DAYS,
     max_per_symbol: int = MAX_PER_SYMBOL,
 ) -> list[CorporateAction]:
     """Turn unexplained cliffs into split actions, skipping anything doubtful.
 
     `jumps` comes from `find_jumps`; `actions` is the full action set, used to check the
-    neighbourhood of each step rather than only its exact date.
+    neighbourhood of each step rather than only its exact date. `exchange` is where the prices
+    traded, and is written on every row.
     """
     nearby: dict[str, list] = {}
     if actions is not None and not actions.is_empty():
@@ -113,7 +115,7 @@ def derive_splits(
         fv_from, fv_to = (ratio, 1.0) if j.ratio < 1 else (1.0, ratio)
         out.append(
             CorporateAction(
-                exchange="NSE",
+                exchange=exchange,
                 symbol=j.symbol,
                 isin=None,
                 company=j.symbol,
@@ -169,6 +171,12 @@ def merge_derived(existing: pl.DataFrame, derived: list[CorporateAction]) -> pl.
     return pl.concat([keep, rows]).sort(["symbol", "ex_date"])
 
 
+def relabel_derived(actions: pl.DataFrame, exchange: str) -> pl.DataFrame:
+    """Set the exchange on every derived row to the one whose file holds it."""
+    derived = pl.col("raw_subject").str.starts_with(DERIVED_NOTE).fill_null(False)
+    return actions.with_columns(pl.when(derived).then(pl.lit(exchange)).otherwise("exchange").alias("exchange"))
+
+
 def drop_unbacked(actions: pl.DataFrame, prices: pl.DataFrame) -> pl.DataFrame:
     """Remove derived rows whose split the raw close does not show across the ex date.
 
@@ -204,4 +212,4 @@ def is_derived(raw_subject: str | None) -> bool:
     return bool(raw_subject) and raw_subject.startswith(DERIVED_NOTE)
 
 
-__all__ = ["derive_splits", "merge_derived", "drop_unbacked", "is_derived", "DERIVED_NOTE"]
+__all__ = ["derive_splits", "merge_derived", "relabel_derived", "drop_unbacked", "is_derived", "DERIVED_NOTE"]

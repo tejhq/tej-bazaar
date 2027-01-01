@@ -70,7 +70,7 @@ One file per exchange per calendar year: `actions/<ex>_<YYYY>.parquet`.
 |-------|------|-------------|
 | `exchange` | Utf8 | `NSE` or `BSE` |
 | `symbol` | Utf8 | Ticker on `ex_date` |
-| `isin` | Utf8 | ISIN as reported by the source (may be a stale post-merger ISIN; see resolver in `pipeline/actions/back_adjust.py`) |
+| `isin` | Utf8 | ISIN as filed by the source, often one a later split retired. See below for the corrected copies |
 | `company` | Utf8 | Issuer name |
 | `ex_date` | Date | First trading day on which the price is ex the action |
 | `record_date` | Date | Record date if reported, else null |
@@ -79,6 +79,8 @@ One file per exchange per calendar year: `actions/<ex>_<YYYY>.parquet`.
 | `cash_amount` | Float64 | Per-share cash for dividends |
 | `face_value_from` / `face_value_to` | Float64 | Face values for splits |
 | `raw_subject` | Utf8 | Verbatim source description, kept for audit |
+
+NSE files an action under the company's latest symbol and often an old ISIN. `actions_history/all.parquet`, the API and the HuggingFace copy carry the symbol and ISIN that traded on the last session before the ex date instead, with repeated rows removed (`tej-bazaar actions as-traded`). The `actions/` files on R2 stay as filed because the next run reads them back. `company` is always the latest name.
 
 #### 3. Back-adjusted prices (`prices_adjusted/`)
 

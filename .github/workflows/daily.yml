@@ -956,6 +956,10 @@ jobs:
           FROM="${{ needs.prices.outputs.from }}"
           TO="${{ needs.prices.outputs.to }}"
           for Y in $(seq "${FROM%%-*}" "${TO%%-*}"); do
+            # A new year has no prices until its first session.
+            if [ "$Y" = "${TO%%-*}" ] && [ "$Y" != "${FROM%%-*}" ] && [ ! -f "data/derived/prices_adjusted/nse_$Y.parquet" ]; then
+              echo "no sessions in $Y yet"; continue
+            fi
             tej-bazaar unusual --year "$Y" --exchange nse
           done
           tej-bazaar publish-r2 --data-dir data/stats/unusual --prefix unusual --bucket "$FO_BUCKET"

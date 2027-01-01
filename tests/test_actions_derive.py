@@ -1,11 +1,19 @@
 from datetime import date
 
 import polars as pl
+from typer.testing import CliRunner
 
 from pipeline.actions.audit import find_jumps
-from pipeline.actions.derive import DERIVED_NOTE, derive_splits, is_derived, merge_derived
+from pipeline.actions.derive import (
+    DERIVED_NOTE,
+    derive_splits,
+    is_derived,
+    merge_derived,
+    relabel_derived,
+)
 from pipeline.actions.factors import compute_factor
 from pipeline.actions.schema import ACTION_SCHEMA
+from pipeline.cli import app
 
 
 def _prices(symbol: str, closes: list[float], start: date = date(2020, 1, 1)) -> pl.DataFrame:
@@ -166,3 +174,33 @@ def test_drop_unbacked_removes_only_derived_rows_the_raw_close_contradicts():
     })
     kept = drop_unbacked(actions, prices)
     assert sorted(zip(kept["symbol"], kept["ex_date"])) == [("TATATEA", date(2010, 6, 30)), ("THEMISMED", date(2023, 10, 10))]
+
+
+def test_a_derived_split_carries_the_exchange_its_prices_came_from():
+    jumps = find_jumps(_prices("QNIFTY", [2826.0, 2826.0, 279.31, 280.0]))
+    assert derive_splits(jumps, exchange="BSE")[0].exchange == "BSE"
+    assert derive_splits(jumps)[0].exchange == "NSE"
+
+
+def test_relabel_touches_derived_rows_only():
+    derived = derive_splits(find_jumps(_prices("QNIFTY", [2826.0, 2826.0, 279.31, 280.0])))
+    acts = merge_derived(_actions([("ABB", date(2020, 1, 9), "split")]), derived)
+    fixed = relabel_derived(acts, "BSE")
+    assert dict(fixed.select("symbol", "exchange").iter_rows()) == {"ABB": "NSE", "QNIFTY": "BSE"}
+    assert fixed.drop("exchange").equals(acts.drop("exchange"))
+
+
+def test_derive_write_corrects_rows_stored_under_the_wrong_exchange(tmp_path):
+    acts, adj = tmp_path / "actions", tmp_path / "adjusted"
+    acts.mkdir()
+    adj.mkdir()
+    prices = _prices("QNIFTY", [2826.0, 2826.0, 279.31, 280.0])
+    stored = merge_derived(pl.DataFrame([], schema=ACTION_SCHEMA), derive_splits(find_jumps(prices)))
+    stored.write_parquet(acts / "bse_2020.parquet")
+    # Already scaled, so the step is not found again and only the stored row can be corrected.
+    prices.with_columns(isin=pl.lit("INF082J01028"), close=pl.col("adj_close"), adj_close=pl.lit(280.0)).write_parquet(adj / "bse_2020.parquet")
+    args = ["actions", "derive", "--exchange", "both", "--adjusted-dir", str(adj), "--actions-dir", str(acts)]
+    assert CliRunner().invoke(app, args).exit_code == 0
+    assert pl.read_parquet(acts / "bse_2020.parquet")["exchange"].to_list() == ["NSE"]
+    assert CliRunner().invoke(app, [*args, "--write"]).exit_code == 0
+    assert pl.read_parquet(acts / "bse_2020.parquet")["exchange"].to_list() == ["BSE"]
